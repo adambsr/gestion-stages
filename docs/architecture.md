@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les paramètres et procédures ci-dessous décrivent le socle à mettre en place après validation collective. Le dépôt documentaire seul ne contient ni application exécutable, ni Wrapper, ni infrastructure.
+**Responsable — Ahmed Adam Boussarsar.** Les paramètres et procédures ci-dessous décrivent le socle à mettre en place après validation collective. Le Jalon 1 fournit maintenant le socle Maven, le Wrapper, les déclarations métier et le contexte H2 testés. Voir le [README](../README.md) et les [résultats](tests/socle.md). Les réalisations fonctionnelles et le déploiement restent aux jalons suivants.
 
 ## Choix issus des TP
 
