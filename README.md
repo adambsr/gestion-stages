@@ -1,9 +1,16 @@
-# GestionStages — backend et authentification Stateful
+# GestionStages — backend, authentification Stateful et intégration
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Jalons 1 à 3 fusionnés dans main. Jalon 4 réalisé sur `feature/spring-security` depuis le commit `41b36af`.
+Jalons 1 à 4 fusionnés dans main. Jalon 5 sur `feature/docker-integration` depuis le commit `467de7d`.
 
-Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Le Jalon 3 implémente les 41 opérations métier, leurs transactions, autorisations, validations et événements. Le Jalon 4 ajoute la connexion en base, la session commune SSR/CSR, CSRF, les restrictions de rôle, les refus JSON et l'initialisation sécurisée du premier administrateur. L'infrastructure native reste au Jalon 5 avant le démarrage des interfaces métier web.
+Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Les 11 entités, 11 repositories, les 41 opérations métier et l'authentification Stateful sont livrés. Le Jalon 5 ajoute la recette MariaDB native, Docker Compose, les données de développement facultatives et les guides de prise en main. Le login, la navigation d'authentification et GET /api/session existent déjà. Les interfaces métier SSR et REST/CSR sont à réaliser au Jalon 6.
+
+## Guides de prise en main
+
+- [Installation MariaDB locale et données fictives](docs/guides/installation-locale.md), parcours commun sans Docker.
+- [Afra — développement SSR](docs/guides/afra-ssr.md).
+- [Khaled — développement REST/CSR](docs/guides/khaled-rest-csr.md).
+- [Adam — déploiement Docker](docs/deploiement.md) et [résultats d'intégration](docs/tests/integration.md).
 
 ## Compiler et tester sans Docker
 
@@ -34,9 +41,9 @@ Les tests activent automatiquement `test` avec H2 en mémoire. Afra peut compile
 
 Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance du socle](docs/tests/socle.md).
 
-## Lancement local ultérieur
+## Lancement local
 
-Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Voir l'[installation MariaDB native](docs/architecture.md#installation-locale), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`.
+Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Suivre le [guide d'installation](docs/guides/installation-locale.md), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Le profil facultatif `local,demo` initialise exclusivement la base dédiée `gestion_stages_demo` via les services métier, à partir de `DEMO_PASSWORD` fourni localement.
 
 H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. La connexion, la navigation d'authentification et `GET /api/session` sont livrés ; les pages et endpoints métier restent au jalon web. Après connexion, la destination du rôle peut encore donner 404 tant que sa couche web n'existe pas.
 
@@ -50,11 +57,11 @@ Le script Windows généré a reçu une correction ciblée pour accepter un rép
 
 ## Vérification facultative MariaDB
 
-La suite courante reste autonome sur H2. Adam peut préparer une base native distincte nommée `gestion_stages_persistence_test` et un utilisateur limité à cette base. Définir `MARIADB_TEST_HOST` (localhost par défaut), `MARIADB_TEST_PORT` (3306), `MARIADB_TEST_USER` et `MARIADB_TEST_PASSWORD`, puis activer explicitement la commande suivante.
+La suite courante reste autonome sur H2. Adam prépare une base native distincte nommée `gestion_stages_persistence_test` en utf8mb4_bin et un utilisateur limité à cette base (voir [la procédure](docs/tests/integration.md)). Définir `MARIADB_TEST_HOST` (localhost par défaut), `MARIADB_TEST_PORT` (3306), `MARIADB_TEST_USER` et `MARIADB_TEST_PASSWORD`, puis activer explicitement la commande suivante.
 
 ```powershell
 $env:RUN_MARIADB_TESTS = "true"
-.\mvnw.cmd test "-Dtest=MariaDbPersistenceTest"
+.\mvnw.cmd test "-Dtest=MariaDb*Test" "-Djunit.jupiter.execution.parallel.enabled=false"
 ```
 
-Ce profil de test utilise create-drop sur cette seule base dédiée. Désactiver la variable ou fermer le terminal après la vérification. Le contrôle natif reste reporté au Jalon 5 si cette base n'est pas disponible. Afra n'a aucune tâche Docker.
+Ce profil utilise create-drop uniquement après vérification de la base dédiée et des privilèges du compte. Désactiver la variable ou fermer le terminal après la vérification. Afra et Khaled utilisent par défaut la suite H2 et MariaDB native pour leur lancement local. Adam assure les tâches Docker.

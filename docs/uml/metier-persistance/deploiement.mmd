@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph Poste["Poste de démonstration"]
+        Navigateur["Navigateur<br/>SSR et CSR"]
+        subgraph Docker["Docker — réseau Compose"]
+            App["app<br/>Spring Boot / Tomcat :8080<br/>Security, MVC, métier et JPA"]
+            Db["db<br/>MariaDB 10.11 :3306"]
+        end
+        Volume[("mariadb_data<br/>/var/lib/mysql")]
+        Navigateur -->|"HTTP localhost:8080"| App
+        App -->|"JDBC db:3306"| Db
+        Db -->|"Données persistantes"| Volume
+    end

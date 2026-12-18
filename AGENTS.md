@@ -54,11 +54,11 @@ Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans ser
 
 ## Séquence de développement approuvée
 
-Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Ces derniers intégreront les services réels livrés. Les mocks restent autorisés pour les tests unitaires isolés, sans constituer une étape de développement parallèle. Les Jalons 1 à 3 sont fusionnés. Le Jalon 4 autorisé sur `feature/spring-security` ajoute l'authentification Stateful et l'interface minimale login/session convenue avec Afra et Khaled. Voir [le fonctionnement](docs/security.md) et [les résultats](docs/tests/security.md). Arrêter après vérification, sans commit, push, fusion ni démarrage du Jalon 5 sans accord d'Adam.
+Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Les Jalons 1 à 4 sont fusionnés. Le Jalon 5 autorisé sur `feature/docker-integration` couvre les tests MariaDB, le déploiement du backend et la coordination de la prise en main. Voir les [résultats d'intégration](docs/tests/integration.md) et les guides [Afra](docs/guides/afra-ssr.md) et [Khaled](docs/guides/khaled-rest-csr.md). Les doubles restent réservés aux tests isolés. Arrêter après vérification, sans commit, push, fusion ni démarrage du Jalon 6 sans accord d'Adam.
 
 ## Contrat, Git et validation
 
-- Adam coordonne le socle `setup/contrat-socle`. Partir du même commit validé pour `feature/metier-persistance`, `feature/ssr` et `feature/rest-csr`. Adam intègre ensuite `feature/security` et `feature/docker-integration`. Branches courtes possibles.
+- Après fusion du Jalon 5, Afra et Khaled partent du même commit de `main` validé pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration. Branches courtes possibles.
 - Protéger `main`. Aucun push direct, force-push partagé ou refactoring sans rapport. Faire de petites PR avec périmètre, tests exécutés, résultats et revue d'un autre membre. Avant fusion de code, exécuter `clean verify`.
 - Avant de changer une signature, un type, une route, un champ, un droit ou une transition, proposer une PR de contrat dédiée. Décrire l'impact, obtenir l'accord des trois membres et coordonner les fichiers de chaque propriétaire. Mettre à jour documents, déclarations, consommateurs, tests et UML concernés. Conserver une branche stable compilable.
 - Pour chaque modification, vérifier le parcours nominal et les échecs pertinents, y compris CSRF, accès croisés, concurrence et rollback. Ne déclarer que les résultats réellement constatés.

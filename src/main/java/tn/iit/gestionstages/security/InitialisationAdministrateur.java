@@ -7,6 +7,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.env.Environment;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,7 @@ import tn.iit.gestionstages.model.Compte;
 import tn.iit.gestionstages.repository.CompteRepository;
 
 @Component
+@Order(0)
 @ConditionalOnProperty(prefix = "gestion-stages.admin", name = "initialisation-active",
         havingValue = "true", matchIfMissing = true)
 public class InitialisationAdministrateur implements ApplicationRunner {

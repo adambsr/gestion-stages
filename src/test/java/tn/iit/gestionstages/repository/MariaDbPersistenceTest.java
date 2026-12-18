@@ -8,6 +8,10 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import tn.iit.gestionstages.support.MariaDbTestSupport;
 import tn.iit.gestionstages.model.*;
 import tn.iit.gestionstages.metier.enums.*;
 
@@ -19,7 +23,13 @@ import static tn.iit.gestionstages.support.DonneesPersistance.*;
 @ActiveProfiles({"test", "mariadb-test"})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EnabledIfEnvironmentVariable(named = "RUN_MARIADB_TESTS", matches = "true")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MariaDbPersistenceTest {
+
+    @DynamicPropertySource
+    static void mariaDb(DynamicPropertyRegistry registry) {
+        MariaDbTestSupport.configurer(registry);
+    }
 
     @Autowired TestEntityManager em;
     @Autowired DataSource dataSource;
