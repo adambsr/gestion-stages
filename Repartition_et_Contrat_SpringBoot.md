@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 4 autorisé.** Adam a confirmé la vérification et la fusion des Jalons 1 à 3 dans main. Il a approuvé le plan Stateful sur `feature/spring-security`, avec l'interface minimale d'authentification et l'invalidation des sessions des comptes désactivés ou supprimés. L'autorisation actuelle couvre le Jalon 4, sans commit, push, fusion ou démarrage du Jalon 5. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats Security](docs/tests/security.md).
+**État — Contrats approuvés, Jalon 5 autorisé.** Adam a confirmé la vérification et la fusion des Jalons 1 à 4 dans main. Le plan d'intégration sur `feature/docker-integration` couvre MariaDB, Docker, tests backend et guides pour Afra et Khaled. L'autorisation actuelle couvre le Jalon 5, sans commit, push, fusion ou démarrage du Jalon 6. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats d'intégration](docs/tests/integration.md).
 
 ## Lecture et validation
 
@@ -76,11 +76,11 @@ La gestion des comptes et la création des stages rendent les parcours utilisabl
 | 2. Persistance | Adam réalise entités, relations, contraintes, repositories et mapping de lecture. Afra et Khaled attendent le backend réel. | Suite H2 réussie et résultats documentés. Vérification MariaDB facultative reportable au Jalon 5. |
 | 3. Métier | Après autorisation séparée, Adam réalise les services, règles, transactions et historique à partir du modèle persistant. | Services réels testés, contrat partagé préservé. |
 | 4. Sécurité | Après autorisation séparée, Adam intègre session, identités et autorisations sur les services réels. | Authentification et contrôles d'accès testés. |
-| 5. Infrastructure de base | Adam vérifie MariaDB native et la procédure locale complète sans Docker. | Backend prêt pour les postes de l'équipe et vérifications natives documentées. |
+| 5. Infrastructure et transfert | Adam vérifie MariaDB native, Docker, persistance après redémarrage du backend et procédure locale sans Docker. Guides Afra et Khaled. | Backend prêt pour les postes de l'équipe, données fictives et résultats documentés. |
 | 6. Couches web et intégration | Afra développe SSR et Khaled REST/CSR sur les services réels. Tests isolés possibles avec doubles de test. | Trois parcours intégrés avec les mêmes données. |
 | 7. Livraison | Recette, rapport et vidéo. Adam seul effectue Docker et les contrôles de déploiement. | Sources, rapport et vidéo prêts, persistance après redémarrage vérifiée. |
 
-Créer le dépôt GitHub `gestion-stages` séparément des TP lors du jalon autorisé. Initialiser une branche cible minimale côté GitHub, protéger `main` et fusionner la première PR de socle en un commit commun. Partir de ce commit sur `feature/metier-persistance`, `feature/ssr` et `feature/rest-csr`. Adam coordonne ensuite `feature/security` et `feature/docker-integration`. De petites branches par tâche sont possibles.
+Le dépôt GitHub `gestion-stages` est séparé des TP. Après validation et fusion du Jalon 5, Afra et Khaled partent du même commit de main pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration et les PR. De petites branches par tâche sont possibles. Voir les [guides Afra](docs/guides/afra-ssr.md) et [Khaled](docs/guides/khaled-rest-csr.md).
 
 Pas de push direct sur `main` ni de force-push partagé. Une PR décrit le besoin, les fichiers concernés, les tests et leurs résultats. Revue par un autre membre et vérification Maven avant fusion de code. Conserver les contributions de chaque auteur. Coordonner les changements de fichiers partagés avec leur propriétaire.
 

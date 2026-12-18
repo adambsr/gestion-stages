@@ -365,7 +365,16 @@ class PersistanceRepositoryTest {
                 Map.entry("fk_inexistante", () -> jdbc.update("update stage set entreprise_id = -1 where id = ?", s.getId())),
                 Map.entry("declaration_validee_unique", () -> jdbc.update(
                         "update etape_progression set declaration_validee_id = ? where id = ?", d.getId(), e2.getId())));
-        assertThatThrownBy(() -> operations.get(cas).run()).isInstanceOf(DataIntegrityViolationException.class);
+        if (cas.equals("sujet_trop_long")) {
+            // MariaDB et H2 traduisent differemment le SQLSTATE 22001 (longueur de texte).
+            Throwable erreur = org.assertj.core.api.Assertions.catchThrowable(() -> operations.get(cas).run());
+            assertThat(erreur).isInstanceOf(org.springframework.dao.DataAccessException.class);
+            assertThat(org.springframework.core.NestedExceptionUtils.getMostSpecificCause(erreur))
+                    .isInstanceOfSatisfying(java.sql.SQLException.class,
+                            cause -> assertThat(cause.getSQLState()).isEqualTo("22001"));
+        } else {
+            assertThatThrownBy(() -> operations.get(cas).run()).isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 
     @ParameterizedTest

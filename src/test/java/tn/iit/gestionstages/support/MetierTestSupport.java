@@ -18,7 +18,7 @@ import tn.iit.gestionstages.model.Compte;
 import tn.iit.gestionstages.repository.*;
 import tn.iit.gestionstages.security.ComptePrincipal;
 
-/** Fixtures reservees aux tests H2, sans transaction englobant les appels de service. */
+/** Fixtures des tests isoles H2 et MariaDB, sans transaction englobant les appels de service. */
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:metier;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000",
         "spring.datasource.hikari.maximum-pool-size=8"
@@ -62,7 +62,7 @@ public abstract class MetierTestSupport {
     }
 
     protected void nettoyer() {
-        // Ordre explicite des dependances, uniquement dans la base H2 de cette classe.
+        // Les variantes MariaDB verifient leur base dediee avant de charger le contexte.
         jdbc.update("update etape_progression set declaration_validee_id = null");
         for (String table : new String[]{"historique_stage", "observation", "reunion_suivi",
                 "livrable", "declaration_avancement", "etape_progression", "stage",

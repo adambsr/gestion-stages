@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md) et ses [résultats H2](tests/security.md), avec login et session minimaux. Le lancement natif complet reste à vérifier au Jalon 5 avant le travail web d'Afra et de Khaled.
+**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md), avec login et session minimaux. Le Jalon 5 couvre la [recette native et Docker](tests/integration.md) et le transfert vers les couches web.
 
 ## Choix issus des TP
 
@@ -95,12 +95,12 @@ Le Jalon 4 réutilise `ComptePrincipal`, `ActeurCourant` et le bean BCrypt du Ja
 
 ## Installation locale
 
-**Parcours d'Afra et des autres membres, sans Docker.** Après livraison du socle, installer un JDK compatible avec la cible 17. Les tests H2 nécessitent uniquement Java et le Wrapper. Pour l'application complète, démarrer MariaDB 10.11 native ou le service nommé MySQL de XAMPP sur le port 3306. Apache et PHP sont inutiles.
+**Parcours d'Afra et des autres membres, sans Docker.** Le [guide d'installation](guides/installation-locale.md) détaille l'installation de MariaDB 10.11 ou l'usage de XAMPP, les commandes Maven, les identifiants de base et les données facultatives de développement. Les tests H2 nécessitent uniquement Java et le Wrapper. Apache et PHP sont inutiles.
 
 Avec un compte d'administration MariaDB local, sur une installation neuve, remplacer le mot de passe d'exemple par une valeur privée dans le client SQL. Si la base ou l'utilisateur existe déjà, vérifier ses droits et conserver les données.
 
 ```sql
-CREATE DATABASE IF NOT EXISTS gestion_stages CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS gestion_stages CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
 CREATE USER IF NOT EXISTS 'gestion_stages_app'@'localhost'
     IDENTIFIED BY '<mot-de-passe-local>';
 GRANT ALL PRIVILEGES ON gestion_stages.* TO 'gestion_stages_app'@'localhost';
@@ -122,19 +122,21 @@ $env:ADMIN_PASSWORD = (Get-Credential -UserName $env:ADMIN_EMAIL -Message "Admin
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-Ouvrir `http://localhost:8080/login` après intégration de la connexion. Arrêter avec Ctrl+C. Fermer le terminal pour libérer ces variables. Le Wrapper ne charge pas automatiquement `.env`. Pour tester les pages indépendamment de la base native, lancer `.\mvnw.cmd test "-Dtest=*SsrTest"` dès que les tests SSR sont disponibles. Voir les [autres commandes](../AGENTS.md#commandes-après-livraison-du-socle).
+Ouvrir `http://localhost:8080/login`. Le backend authentifie et redirige selon le rôle ; les destinations métier peuvent encore donner 404 avant livraison des pages. Arrêter avec Ctrl+C. Fermer le terminal pour libérer ces variables. Le Wrapper ne charge pas automatiquement `.env`. Les futurs tests SSR/REST restent autonomes sur H2.
 
 | Profil | Base et configuration |
 |---|---|
 | `local` | URL `jdbc:mariadb://` suivie de `DB_HOST:DB_PORT/DB_NAME`, utilisateur `DB_USER` et mot de passe `DB_PASSWORD`. Hibernate `ddl-auto=update`. |
 | `test` | `src/test/resources/application.properties` active `test`. H2 en mémoire `jdbc:h2:mem:gestion_stages;DB_CLOSE_DELAY=-1`, pilote H2 et `create-drop`. Aucun secret ni service externe. |
-| `docker` | MariaDB interne `db:3306/gestion_stages`. Même pilote, variables et stratégie `update` que le profil local. |
+| `docker` | MariaDB interne `db:3306/gestion_stages` par défaut. Même pilote, variables et stratégie `update` que le profil local. |
+| `local,demo` | Initialisation facultative après l'administrateur, sur la seule base `gestion_stages_demo`, mot de passe des profils fourni par `DEMO_PASSWORD`. |
+| `test,mariadb-test` | Base dédiée `gestion_stages_persistence_test`, contrôlée avant `create-drop`. Activation explicite par `RUN_MARIADB_TESTS=true` et variables `MARIADB_TEST_*`. |
 
 Rendre les paramètres communs disponibles aussi en test, en particulier `open-in-view=false`. Les paramètres de base et secrets des profils réels ne doivent pas être requis en test. Aucun écrasement automatique des bases des TP. Adam documente et sauvegarde les données avant toute évolution destructive du schéma.
 
 ## Déploiement et vérification par Adam uniquement
 
-Construction multi-stage avec Wrapper et JDK 17, exécution JRE 17. Service `app`, profil `docker`, port 8080 publié. Service `db`, image `mariadb:10.11`, port 3306 uniquement interne, contrôle de disponibilité avant démarrage de l'application. Volume `mariadb_data` monté sur `/var/lib/mysql`. Mapper `DB_NAME`, `DB_USER` et `DB_PASSWORD` vers `MARIADB_DATABASE`, `MARIADB_USER` et `MARIADB_PASSWORD`. Réserver `MARIADB_ROOT_PASSWORD` au service de base. Exclure `.env` de Git et du contexte de construction. Fournir seulement des exemples fictifs dans `.env.example`.
+Construction multi-stage avec Wrapper et JDK 17, exécution JRE 17. Service `app`, profil `docker`, port 8080 publié sur localhost. Service `db`, image `mariadb:10.11`, port 3306 uniquement interne, contrôle de disponibilité avant démarrage de l'application. Volume `mariadb_data` monté sur `/var/lib/mysql`. Voir la [procédure Docker](deploiement.md) et le [diagramme physique](uml/metier-persistance/deploiement.mmd).
 
 ```powershell
 docker compose config --quiet
@@ -143,7 +145,7 @@ docker compose ps
 docker compose logs app
 ```
 
-Effectuer la recette à trois rôles, noter les identifiants du stage et des événements créés, puis exécuter les commandes suivantes.
+Au Jalon 5, vérifier les trois rôles sur le login/session et les données fictives via les services. La recette complète à trois rôles dans les pages métier intervient après leur livraison. Noter les identifiants conservés, puis exécuter les commandes suivantes.
 
 ```powershell
 docker compose down
