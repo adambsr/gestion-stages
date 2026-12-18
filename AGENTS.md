@@ -54,7 +54,7 @@ Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans ser
 
 ## Séquence de développement approuvée
 
-Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Ces derniers intégreront les services réels livrés. Les mocks restent autorisés pour les tests unitaires isolés, sans constituer une étape de développement parallèle. Le Jalon 2 se limite à la persistance et au mapping de lecture, sans implémentation de StageMetierI.
+Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Ces derniers intégreront les services réels livrés. Les mocks restent autorisés pour les tests unitaires isolés, sans constituer une étape de développement parallèle. Les Jalons 1 et 2 sont fusionnés. Le Jalon 3 autorisé sur `feature/metier-services` livre StageMetierImpl, les contrôles métier et la préparation minimale de l'identité et du hachage. Voir [le fonctionnement](docs/metier.md) et [les résultats](docs/tests/metier.md). Arrêter après vérification, sans commit, push, fusion ni démarrage du Jalon 4 sans accord d'Adam.
 
 ## Contrat, Git et validation
 

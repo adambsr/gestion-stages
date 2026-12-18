@@ -30,7 +30,7 @@ class GestionStagesApplicationTests {
     private EntityManagerFactory entityManagerFactory;
 
     @Test
-    void contextLoadsWithIsolatedH2AndWithoutBusinessImplementation() throws Exception {
+    void contextLoadsWithIsolatedH2AndOneBusinessImplementation() throws Exception {
         assertThat(environment.getActiveProfiles()).containsExactly("test");
         assertThat(environment.getProperty("spring.jpa.open-in-view")).isEqualTo("false");
         assertThat(environment.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("create-drop");
@@ -47,6 +47,7 @@ class GestionStagesApplicationTests {
                         "Observation", "Livrable", "HistoriqueStage");
         assertThat(context.getBeansOfType(org.springframework.data.jpa.repository.JpaRepository.class))
                 .hasSize(11);
-        assertThat(context.getBeansOfType(StageMetierI.class)).isEmpty();
+        assertThat(context.getBeansOfType(StageMetierI.class)).hasSize(1);
+        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(context.getBean(StageMetierI.class))).isTrue();
     }
 }
