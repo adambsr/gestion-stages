@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 3 autorisé.** Adam a confirmé l'approbation de la documentation et des contrats. Les Jalons 1 et 2 sont vérifiés et fusionnés dans main. Il a approuvé le plan métier sur `feature/metier-services`, y compris la préparation minimale du principal stable et d'ActeurCourant. L'autorisation actuelle couvre le Jalon 3, sans commit, push, fusion ou démarrage du Jalon 4. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Voir les [résultats métier](docs/tests/metier.md).
+**État — Contrats approuvés, Jalon 4 autorisé.** Adam a confirmé la vérification et la fusion des Jalons 1 à 3 dans main. Il a approuvé le plan Stateful sur `feature/spring-security`, avec l'interface minimale d'authentification et l'invalidation des sessions des comptes désactivés ou supprimés. L'autorisation actuelle couvre le Jalon 4, sans commit, push, fusion ou démarrage du Jalon 5. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats Security](docs/tests/security.md).
 
 ## Lecture et validation
 

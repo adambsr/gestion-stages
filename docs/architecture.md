@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md), avec leurs [résultats H2](tests/metier.md). Les procédures de lancement complet ci-dessous restent la cible des jalons suivants. Adam terminera Security et l'infrastructure native avant le travail web d'Afra et de Khaled.
+**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md) et ses [résultats H2](tests/security.md), avec login et session minimaux. Le lancement natif complet reste à vérifier au Jalon 5 avant le travail web d'Afra et de Khaled.
 
 ## Choix issus des TP
 
@@ -86,7 +86,7 @@ Les lectures sont `@Transactional(readOnly = true)`, les mutations `@Transaction
 
 Adam configure `SecurityFilterChain`, `@EnableMethodSecurity`, `@PreAuthorize`, `CompteUserDetailsService`, `ActeurCourant`, `BCryptPasswordEncoder` et `RoleAuthenticationSuccessHandler`. Traduire les rôles en autorités `ROLE_ADMIN`, `ROLE_ENSEIGNANT`, `ROLE_ETUDIANT`.
 
-Au Jalon 3, seuls `ComptePrincipal`, `ActeurCourant` et le bean BCrypt sont livrés avec les contrôles du service. Le principal transporte l'identifiant stable du compte ; le métier recharge son rôle, son activation et ses droits. La connexion réelle et la configuration HTTP restent au Jalon 4.
+Le Jalon 4 réutilise `ComptePrincipal`, `ActeurCourant` et le bean BCrypt du Jalon 3. Il ajoute `CompteUserDetailsService`, le fournisseur DAO, une chaîne de filtres, la connexion par rôle, CSRF et les refus adaptés à SSR/REST. Un filtre relit le compte avant CSRF et invalide les sessions devenues indisponibles. Les contrôles métier restent inchangés. La [documentation Security](security.md) fixe le relais vers les couches web et les seuls éléments d'authentification déjà livrés.
 
 - Public pour `/login` et ses seuls assets nécessaires. Session requise pour le reste. Restreindre `/admin/**` à ADMIN, chaque page CSR à son rôle, les assets CSR aux comptes connectés, `/api/session` à tous les comptes actifs et `/api/stages/**` aux deux rôles de suivi.
 - Vérifier dans le métier le compte actif et les droits sur le stage et ses enfants. Une ancienne session ne donne aucun droit après réaffectation.
