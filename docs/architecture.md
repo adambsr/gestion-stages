@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les paramètres et procédures ci-dessous décrivent le socle à mettre en place après validation collective. Le Jalon 1 fournit maintenant le socle Maven, le Wrapper, les déclarations métier et le contexte H2 testés. Voir le [README](../README.md) et les [résultats](tests/socle.md). Les réalisations fonctionnelles et le déploiement restent aux jalons suivants.
+**Responsable — Ahmed Adam Boussarsar.** Les paramètres et procédures ci-dessous décrivent le socle à mettre en place après validation collective. Le Jalon 1 fournit maintenant le socle Maven, le Wrapper, les déclarations métier et le contexte H2 testés. Voir le [README](../README.md) et les [résultats](tests/socle.md). Le Jalon 2 ajoute les entités, repositories et le mapping de lecture décrits dans la [documentation de persistance](persistance.md). Adam terminera ensuite métier, Security et infrastructure de base avant le travail web d'Afra et de Khaled. Les réalisations fonctionnelles et le déploiement restent aux jalons suivants.
 
 ## Choix issus des TP
 
@@ -76,7 +76,7 @@ Une interface par entité, `NomEntiteRepository extends JpaRepository<NomEntite,
 | Stage | `findByEtudiantId`, `findByEnseignantId`, `existsByEtudiantIdAndEtatNot`, `countByEtat`, `countByEnseignantIsNotNull` et contrôles des références utilisées |
 | EtapeProgression | `findByStageIdOrderByOrdreAsc`, `findByIdAndStageId`, `countByStageIdAndEtat` |
 | DeclarationAvancement | `findByEtapeIdOrderByIdDesc`, `findFirstByEtapeIdOrderByIdDesc`, `findByIdAndEtapeId` |
-| ReunionSuivi | `findByStageIdOrderByDateHeureAsc`, `findByIdAndStageId` |
+| ReunionSuivi | `findByStageIdOrderByDateHeureAscIdAsc`, `findByIdAndStageId` |
 | Observation, Livrable | `findByStageIdOrderByDateCreationDescIdDesc` et `findByStageIdOrderByDateDepotDescIdDesc` respectivement |
 | HistoriqueStage | `findByStageIdOrderByDateEvenementDescIdDesc` et vérification des références historiques |
 

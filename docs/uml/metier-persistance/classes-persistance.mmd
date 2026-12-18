@@ -1,0 +1,96 @@
+classDiagram
+    direction LR
+    class Compte {
+        Long id
+        String email
+        String motDePasseHash
+        Role role
+        boolean actif
+    }
+    class Etudiant {
+        Long id
+        String matricule
+        String nom
+        String prenom
+        String classe
+    }
+    class Enseignant {
+        Long id
+        String nom
+        String prenom
+        String specialite
+    }
+    class Entreprise {
+        Long id
+        String raisonSociale
+        String adresse
+        String email
+        String telephone
+    }
+    class Stage {
+        Long id
+        String sujet
+        LocalDate dateDebut
+        LocalDate dateFin
+        EtatStage etat
+    }
+    class EtapeProgression {
+        Long id
+        int ordre
+        String libelle
+        EtatEtape etat
+        Instant dateValidation
+    }
+    class DeclarationAvancement {
+        Long id
+        String description
+        Instant dateDeclaration
+    }
+    class ReunionSuivi {
+        Long id
+        LocalDateTime dateHeure
+        String objet
+        String compteRendu
+    }
+    class Observation {
+        Long id
+        TypeObservation type
+        String contenu
+        Instant dateCreation
+    }
+    class Livrable {
+        Long id
+        String titre
+        String description
+        String lien
+        Instant dateDepot
+    }
+    class HistoriqueStage {
+        Long id
+        EvenementStage evenement
+        Instant dateEvenement
+        String detail
+        EtatStage ancienEtat
+        EtatStage nouvelEtat
+    }
+    Etudiant "0..1" --> "1" Compte : compte
+    Enseignant "0..1" --> "1" Compte : compte
+    Stage "0..*" --> "1" Etudiant : etudiant
+    Stage "0..*" --> "1" Entreprise : entreprise
+    Stage "0..*" --> "0..1" Enseignant : enseignant courant
+    EtapeProgression "0..*" --> "1" Stage : stage
+    DeclarationAvancement "0..*" --> "1" EtapeProgression : etape
+    DeclarationAvancement "0..*" --> "1" Etudiant : auteur
+    EtapeProgression "0..1" --> "0..1" DeclarationAvancement : declarationValidee
+    EtapeProgression "0..*" --> "0..1" Enseignant : validateur
+    ReunionSuivi "0..*" --> "1" Stage : stage
+    ReunionSuivi "0..*" --> "1" Enseignant : createur
+    Observation "0..*" --> "1" Stage : stage
+    Observation "0..*" --> "1" Enseignant : auteur
+    Livrable "0..*" --> "1" Stage : stage
+    Livrable "0..*" --> "1" Etudiant : auteur
+    HistoriqueStage "0..*" --> "1" Stage : stage
+    HistoriqueStage "0..*" --> "1" Compte : auteur
+    HistoriqueStage "0..*" --> "0..1" Enseignant : encadrantAffecte
+    note for Stage "Trois etapes creees par le futur metier. Un seul stage non termine par etudiant."
+    note for Compte "Un seul profil conforme au role. Aucun profil pour ADMIN. Garantie du futur metier."

@@ -52,6 +52,10 @@ java -version
 
 Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans service externe. Ne jamais utiliser les bases des TP. Adam vérifie aussi les contraintes et la persistance sur MariaDB. Garder les secrets hors du dépôt et des journaux.
 
+## Séquence de développement approuvée
+
+Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Ces derniers intégreront les services réels livrés. Les mocks restent autorisés pour les tests unitaires isolés, sans constituer une étape de développement parallèle. Le Jalon 2 se limite à la persistance et au mapping de lecture, sans implémentation de StageMetierI.
+
 ## Contrat, Git et validation
 
 - Adam coordonne le socle `setup/contrat-socle`. Partir du même commit validé pour `feature/metier-persistance`, `feature/ssr` et `feature/rest-csr`. Adam intègre ensuite `feature/security` et `feature/docker-integration`. Branches courtes possibles.

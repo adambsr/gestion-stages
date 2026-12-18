@@ -1,9 +1,9 @@
-# GestionStages — socle commun
+# GestionStages — socle et persistance
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Jalon 1 sur `setup/contrat-socle` depuis le commit documentaire `1c9c935`.
+Jalon 1 fusionné dans main. Jalon 2 sur `feature/metier-persistance` depuis le commit `8fef0b3`.
 
-Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Les fonctionnalités et l'authentification métier seront intégrées aux jalons suivants.
+Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Les règles métier et Security seront intégrées par Adam avant le démarrage des interfaces web.
 
 ## Compiler et tester sans Docker
 
@@ -27,9 +27,10 @@ Les tests activent automatiquement `test` avec H2 en mémoire. Afra peut compile
 - Interface `StageMetierI` avec ses 41 opérations, 20 records DTO, 5 enums et 4 exceptions métier.
 - Packages réservés aux couches suivantes avec documentation de package et dossiers de ressources conservés par `.gitkeep`.
 - Profil local MariaDB et configuration H2 réservée aux tests.
-- Test du contexte Spring et de la connexion H2, plus tests de stabilité des erreurs de validation.
+- Test du contexte Spring et de la connexion H2, tests des contraintes, relations, requêtes, mapping et rollback.
+- Documentation du [modèle persistant](docs/persistance.md) et des [résultats du Jalon 2](docs/tests/persistance.md).
 
-Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance](docs/tests/socle.md).
+Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance du socle](docs/tests/socle.md).
 
 ## Lancement local ultérieur
 
@@ -42,3 +43,14 @@ H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le
 Le squelette a été téléchargé depuis [Spring Initializr](https://start.spring.io/) avec Maven, Java 17, Jar et les métadonnées `tn.iit:gestion-stages`. Son catalogue ne proposait plus Boot 3.3.13. La procédure de repli approuvée a été appliquée au squelette 4.2.1 minimal, puis le POM a été aligné sur les TP Boot 3.3.13 et le Wrapper sur Maven 3.9.16 avant compilation.
 
 Le script Windows généré a reçu une correction ciblée pour accepter un répertoire Maven sans cible de lien symbolique. Aucun paramètre Maven propre au poste d'Adam n'est versionné.
+
+## Vérification facultative MariaDB
+
+La suite courante reste autonome sur H2. Adam peut préparer une base native distincte nommée `gestion_stages_persistence_test` et un utilisateur limité à cette base. Définir `MARIADB_TEST_HOST` (localhost par défaut), `MARIADB_TEST_PORT` (3306), `MARIADB_TEST_USER` et `MARIADB_TEST_PASSWORD`, puis activer explicitement la commande suivante.
+
+```powershell
+$env:RUN_MARIADB_TESTS = "true"
+.\mvnw.cmd test "-Dtest=MariaDbPersistenceTest"
+```
+
+Ce profil de test utilise create-drop sur cette seule base dédiée. Désactiver la variable ou fermer le terminal après la vérification. Le contrôle natif reste reporté au Jalon 5 si cette base n'est pas disponible. Afra n'a aucune tâche Docker.
