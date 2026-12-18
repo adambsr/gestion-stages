@@ -4,7 +4,7 @@ Mini-projet IIT du cours *Architectures logicielles évoluées — Framework Spr
 
 ## Avant toute intervention
 
-1. Lire le [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md). Respecter le jalon autorisé. La rédaction de la V1 précède l'accord des trois membres sur les contrats. Attendre cet accord avant Initializr, les dépendances et le code.
+1. Lire le [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md). Les contrats V1 sont approuvés et les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Respecter le périmètre du Jalon 6 autorisé ci-dessous et la procédure d'évolution des contrats.
 2. Appliquer, par ordre de priorité, l'énoncé `Projet Spring Boot.pdf` (p. 1–4), les précisions du professeur dans `Notes Projet Zayeni.txt`, les contrats approuvés et les conventions des TP. Les sources de cours sont dans le dossier parent sur le poste de référence. En cas de contradiction, signaler l'écart et corriger le contrat avant le code.
 3. Lire le [contrat métier](docs/contrat-metier.md) et le contrat de l'interface concernée, [SSR](docs/contrat-ssr.md) ou [HTTP/CSR](docs/contrat-http.md). Consulter l'[architecture](docs/architecture.md) pour le modèle, les profils, l'installation et les tests.
 4. Examiner les modifications en cours et préserver le travail de chacun. Ne jamais réinitialiser, écraser, reformater ou déplacer les fichiers d'un collègue sans coordination.
@@ -30,7 +30,7 @@ Une application Maven, package `tn.iit.gestionstages`, deux interfaces et une ba
 
 ## Commandes après livraison du socle
 
-Cible V1 des TP web avancés — Spring Boot 3.3.13, Java 17, Wrapper 3.3.4 avec Maven 3.9.16, MVC, Thymeleaf Layout Dialect 3.4.0, REST JSON, JPA, Validation, Security, MariaDB 10.11 et H2 en test. Voir [les prérequis locaux](docs/architecture.md#installation-locale). Le Wrapper et le POM seront livrés au jalon du socle.
+Cible V1 des TP web avancés — Spring Boot 3.3.13, Java 17, Wrapper 3.3.4 avec Maven 3.9.16, MVC, Thymeleaf Layout Dialect 3.4.0, REST JSON, JPA, Validation, Security, MariaDB 10.11 et H2 en test. Le Wrapper et le POM sont livrés. Voir le [guide d'installation locale sans Docker](docs/guides/installation-locale.md).
 
 Depuis la racine, sous PowerShell, après définition des variables locales pour le lancement uniquement. Sous Unix, remplacer `.\mvnw.cmd` par `./mvnw`.
 
@@ -54,11 +54,17 @@ Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans ser
 
 ## Séquence de développement approuvée
 
-Adam termine successivement la persistance, le métier, Spring Security et l'infrastructure de base avant le démarrage des couches web par Afra et Khaled. Les Jalons 1 à 4 sont fusionnés. Le Jalon 5 autorisé sur `feature/docker-integration` couvre les tests MariaDB, le déploiement du backend et la coordination de la prise en main. Voir les [résultats d'intégration](docs/tests/integration.md) et les guides [Afra](docs/guides/afra-ssr.md) et [Khaled](docs/guides/khaled-rest-csr.md). Les doubles restent réservés aux tests isolés. Arrêter après vérification, sans commit, push, fusion ni démarrage du Jalon 6 sans accord d'Adam.
+Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Adam a achevé le développement initial du backend, avec le socle Maven, la persistance, les 41 opérations métier, Spring Security et l'infrastructure MariaDB/Docker. Voir les [résultats d'intégration](docs/tests/integration.md). Adam reste responsable de la maintenance du backend, de l'intégration commune et du déploiement.
+
+**Le Jalon 6 est explicitement autorisé.** Afra et Khaled peuvent commencer et développer indépendamment leurs couches web en utilisant les services réels de `StageMetierI`. Le jeu de données facultatif `local,demo` permet de travailler sur la base dédiée `gestion_stages_demo` avant l'intégration complète des écrans. Les doubles restent réservés aux tests isolés.
+
+- Afra développe SSR sur `feature/ssr`. Suivre son [guide de développement](docs/guides/afra-ssr.md) et le [contrat SSR](docs/contrat-ssr.md).
+- Khaled développe REST/CSR sur `feature/rest-csr`. Suivre son [guide de développement](docs/guides/khaled-rest-csr.md) et le [contrat HTTP/CSR](docs/contrat-http.md).
+- Les deux membres appliquent le [contrat métier commun](docs/contrat-metier.md) et utilisent le [guide d'installation locale sans Docker](docs/guides/installation-locale.md), qui décrit aussi les données fictives.
 
 ## Contrat, Git et validation
 
-- Après fusion du Jalon 5, Afra et Khaled partent du même commit de `main` validé pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration. Branches courtes possibles.
+- Le Jalon 5 étant fusionné, Afra et Khaled partent du même commit de `main` validé pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration. Branches courtes possibles.
 - Protéger `main`. Aucun push direct, force-push partagé ou refactoring sans rapport. Faire de petites PR avec périmètre, tests exécutés, résultats et revue d'un autre membre. Avant fusion de code, exécuter `clean verify`.
 - Avant de changer une signature, un type, une route, un champ, un droit ou une transition, proposer une PR de contrat dédiée. Décrire l'impact, obtenir l'accord des trois membres et coordonner les fichiers de chaque propriétaire. Mettre à jour documents, déclarations, consommateurs, tests et UML concernés. Conserver une branche stable compilable.
 - Pour chaque modification, vérifier le parcours nominal et les échecs pertinents, y compris CSRF, accès croisés, concurrence et rollback. Ne déclarer que les résultats réellement constatés.

@@ -1,15 +1,18 @@
-# GestionStages — backend, authentification Stateful et intégration
+# GestionStages — développement SSR et REST/CSR (Jalon 6)
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Jalons 1 à 4 fusionnés dans main. Jalon 5 sur `feature/docker-integration` depuis le commit `467de7d`.
+Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Le Jalon 6 est explicitement autorisé pour Afra Kout sur `feature/ssr` et Khaled Cherif sur `feature/rest-csr`.
 
-Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Les 11 entités, 11 repositories, les 41 opérations métier et l'authentification Stateful sont livrés. Le Jalon 5 ajoute la recette MariaDB native, Docker Compose, les données de développement facultatives et les guides de prise en main. Le login, la navigation d'authentification et GET /api/session existent déjà. Les interfaces métier SSR et REST/CSR sont à réaliser au Jalon 6.
+Le contrat V1 est approuvé. Adam a terminé le développement initial du backend : socle Maven, 11 entités, 11 repositories, 41 opérations métier, authentification Stateful, recette MariaDB native, Docker Compose et données de développement facultatives. Les vérifications du Jalon 5 ont validé 262 cas sur H2 et 260 sur MariaDB native, ainsi que la persistance après redémarrage des conteneurs. Adam reste responsable du backend, de l'intégration commune et du déploiement Docker.
+
+Afra et Khaled peuvent développer indépendamment leurs interfaces métier à partir du même commit de `main` validé, en utilisant les services réels de `StageMetierI` et, si nécessaire, le jeu de données facultatif `local,demo`. Le login, la navigation d'authentification et `GET /api/session` sont déjà disponibles.
 
 ## Guides de prise en main
 
 - [Installation MariaDB locale et données fictives](docs/guides/installation-locale.md), parcours commun sans Docker.
-- [Afra — développement SSR](docs/guides/afra-ssr.md).
-- [Khaled — développement REST/CSR](docs/guides/khaled-rest-csr.md).
+- [Afra — développement SSR](docs/guides/afra-ssr.md) et [contrat SSR](docs/contrat-ssr.md), branche `feature/ssr`.
+- [Khaled — développement REST/CSR](docs/guides/khaled-rest-csr.md) et [contrat HTTP/CSR](docs/contrat-http.md), branche `feature/rest-csr`.
+- [Contrat métier commun](docs/contrat-metier.md).
 - [Adam — déploiement Docker](docs/deploiement.md) et [résultats d'intégration](docs/tests/integration.md).
 
 ## Compiler et tester sans Docker
@@ -26,7 +29,7 @@ java -version
 
 Sous Linux ou macOS, utiliser `./mvnw`. Si le droit d'exécution manque dans une copie d'archive, utiliser `sh ./mvnw clean verify`.
 
-Les tests activent automatiquement `test` avec H2 en mémoire. Afra peut compiler et tester sans serveur MariaDB, conteneur, identifiant local ni variable d'environnement. Java cible 17, Spring Boot 3.3.13 et Maven 3.9.16 sont alignés sur les TP. Le parent Boot gère les versions des dépendances, sauf le Layout Dialect 3.4.0.
+Les tests activent automatiquement `test` avec H2 en mémoire. Afra et Khaled peuvent compiler et tester sans serveur MariaDB, conteneur, identifiant local ni variable d'environnement. Java cible 17, Spring Boot 3.3.13 et Maven 3.9.16 sont alignés sur les TP. Le parent Boot gère les versions des dépendances, sauf le Layout Dialect 3.4.0.
 
 ## Contenu livré
 
