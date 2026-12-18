@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 1 autorisé.** Adam a confirmé dans cette session que la documentation et les contrats sont approuvés, puis a demandé le socle commun sur `setup/contrat-socle`. Cette confirmation vaut accord pour ce jalon. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Les [résultats du socle](docs/tests/socle.md) documentent sa vérification.
+**État — Contrats approuvés, Jalon 2 autorisé.** Adam a confirmé dans cette session que la documentation et les contrats sont approuvés, puis a demandé le socle commun sur `setup/contrat-socle`. Le socle a été fusionné dans main. Adam a ensuite approuvé le plan de persistance sur feature/metier-persistance. L'autorisation actuelle couvre le Jalon 2, sans commit, push, fusion ou démarrage du métier. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Les [résultats du socle](docs/tests/socle.md) documentent sa vérification.
 
 ## Lecture et validation
 
@@ -73,11 +73,12 @@ La gestion des comptes et la création des stages rendent les parcours utilisabl
 |---|---|---|
 | 0. Contrat | Les trois membres examinent les documents et règlent les écarts. | Accord consigné sur une même V1. |
 | 1. Socle | Après autorisation du jalon, Adam prépare `setup/contrat-socle` avec Initializr, Wrapper, packages, déclarations Java et profil test. Préserver la documentation. | Un commit de référence validé à trois, compilation et démarrage du contexte sur H2. Aucun faux service de production. |
-| 2. Persistance et préparation parallèle | Adam réalise entités, relations, contraintes et repositories. Afra prépare layout et formulaires. Khaled prépare DTO, mappers et client JS. | Tests JPA verts. Les adaptateurs sont testables avec des doubles dans `src/test`. |
-| 3. Métier | Adam réalise comptes, règles, transactions, accès et historique. Afra termine les parcours administratifs. Khaled termine les parcours de suivi. | Tests métier et tests isolés des deux interfaces réussis. |
-| 4. Intégration | Fusionner persistance puis métier, SSR puis REST/CSR sur le service réel. | Application démarrable après chaque fusion, partage des mêmes données. |
-| 5. Sécurité | Adam intègre la session, les rôles et les handlers. Afra vérifie les formulaires. Khaled vérifie session, CSRF et erreurs. | Recette avec comptes réels et refus d'accès croisés. |
-| 6. Livraison | Recette, résultats et captures de chacun. Adam vérifie MariaDB et le déploiement. Relecture du rapport et enregistrement collectif. | Sources, rapport et vidéo prêts, persistance vérifiée. |
+| 2. Persistance | Adam réalise entités, relations, contraintes, repositories et mapping de lecture. Afra et Khaled attendent le backend réel. | Suite H2 réussie et résultats documentés. Vérification MariaDB facultative reportable au Jalon 5. |
+| 3. Métier | Après autorisation séparée, Adam réalise les services, règles, transactions et historique à partir du modèle persistant. | Services réels testés, contrat partagé préservé. |
+| 4. Sécurité | Après autorisation séparée, Adam intègre session, identités et autorisations sur les services réels. | Authentification et contrôles d'accès testés. |
+| 5. Infrastructure de base | Adam vérifie MariaDB native et la procédure locale complète sans Docker. | Backend prêt pour les postes de l'équipe et vérifications natives documentées. |
+| 6. Couches web et intégration | Afra développe SSR et Khaled REST/CSR sur les services réels. Tests isolés possibles avec doubles de test. | Trois parcours intégrés avec les mêmes données. |
+| 7. Livraison | Recette, rapport et vidéo. Adam seul effectue Docker et les contrôles de déploiement. | Sources, rapport et vidéo prêts, persistance après redémarrage vérifiée. |
 
 Créer le dépôt GitHub `gestion-stages` séparément des TP lors du jalon autorisé. Initialiser une branche cible minimale côté GitHub, protéger `main` et fusionner la première PR de socle en un commit commun. Partir de ce commit sur `feature/metier-persistance`, `feature/ssr` et `feature/rest-csr`. Adam coordonne ensuite `feature/security` et `feature/docker-integration`. De petites branches par tâche sont possibles.
 

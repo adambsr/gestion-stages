@@ -40,7 +40,13 @@ class GestionStagesApplicationTests {
             assertThat(connection.isValid(2)).isTrue();
         }
         assertThat(entityManagerFactory.isOpen()).isTrue();
-        assertThat(entityManagerFactory.getMetamodel().getEntities()).isEmpty();
+        assertThat(entityManagerFactory.getMetamodel().getEntities())
+                .extracting(type -> type.getName())
+                .containsExactlyInAnyOrder("Compte", "Etudiant", "Enseignant", "Entreprise",
+                        "Stage", "EtapeProgression", "DeclarationAvancement", "ReunionSuivi",
+                        "Observation", "Livrable", "HistoriqueStage");
+        assertThat(context.getBeansOfType(org.springframework.data.jpa.repository.JpaRepository.class))
+                .hasSize(11);
         assertThat(context.getBeansOfType(StageMetierI.class)).isEmpty();
     }
 }
