@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Documentation préparée pour la revue collective.** Cette version reprend le brouillon fourni et remplace ses signatures et routes indicatives par les contrats liés ci-dessous. L'accord sur le plan a ouvert la phase documentaire. La validation du contrat par les trois membres précède la génération Initializr et tout développement.
+**État — Contrats approuvés, Jalon 1 autorisé.** Adam a confirmé dans cette session que la documentation et les contrats sont approuvés, puis a demandé le socle commun sur `setup/contrat-socle`. Cette confirmation vaut accord pour ce jalon. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Les [résultats du socle](docs/tests/socle.md) documentent sa vérification.
 
 ## Lecture et validation
 
