@@ -1,9 +1,9 @@
-# GestionStages — socle, persistance et métier
+# GestionStages — backend et authentification Stateful
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Jalons 1 et 2 fusionnés dans main. Jalon 3 réalisé sur `feature/metier-services` depuis le commit `b678690`.
+Jalons 1 à 3 fusionnés dans main. Jalon 4 réalisé sur `feature/spring-security` depuis le commit `41b36af`.
 
-Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Le Jalon 3 implémente les 41 opérations métier, leurs transactions, autorisations, validations et événements. Spring Security et l'infrastructure native seront finalisés par Adam avant le démarrage des interfaces web.
+Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Le Jalon 3 implémente les 41 opérations métier, leurs transactions, autorisations, validations et événements. Le Jalon 4 ajoute la connexion en base, la session commune SSR/CSR, CSRF, les restrictions de rôle, les refus JSON et l'initialisation sécurisée du premier administrateur. L'infrastructure native reste au Jalon 5 avant le démarrage des interfaces métier web.
 
 ## Compiler et tester sans Docker
 
@@ -30,6 +30,7 @@ Les tests activent automatiquement `test` avec H2 en mémoire. Afra peut compile
 - Test du contexte Spring et de la connexion H2, tests des contraintes, relations, requêtes, mapping et rollback.
 - Documentation du [modèle persistant](docs/persistance.md) et des [résultats du Jalon 2](docs/tests/persistance.md).
 - Service `StageMetierImpl`, identité stable `ComptePrincipal`/`ActeurCourant` et encodeur BCrypt ; [fonctionnement métier](docs/metier.md) et [résultats du Jalon 3](docs/tests/metier.md).
+- Authentification Stateful et interface minimale de connexion/session ; [fonctionnement et coordination Afra/Khaled](docs/security.md) et [résultats du Jalon 4](docs/tests/security.md).
 
 Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance du socle](docs/tests/socle.md).
 
@@ -37,7 +38,9 @@ Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) f
 
 Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Voir l'[installation MariaDB native](docs/architecture.md#installation-locale), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`.
 
-H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. Les pages, endpoints et la connexion applicative ne sont pas encore implémentés. Les contrôles métier sont actifs ; Spring Security conserve son auto-configuration HTTP standard jusqu'au Jalon 4. Les identifiants fictifs des tests sont réservés aux tests.
+H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. La connexion, la navigation d'authentification et `GET /api/session` sont livrés ; les pages et endpoints métier restent au jalon web. Après connexion, la destination du rôle peut encore donner 404 tant que sa couche web n'existe pas.
+
+Lors du premier lancement sur une base sans administrateur, fournir `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans l'environnement avec les invites masquées de l'architecture. Le démarrage refuse des valeurs absentes ou invalides et ne remplace jamais un administrateur existant. Les tests désactivent cette initialisation par défaut et n'utilisent que des comptes fictifs isolés.
 
 ## Initializr et Wrapper
 

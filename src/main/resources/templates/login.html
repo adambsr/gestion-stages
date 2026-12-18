@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion — GestionStages</title>
+</head>
+<body>
+<main>
+    <h1>Connexion à GestionStages</h1>
+    <p th:if="${param.error}" role="alert">Identifiants invalides.</p>
+    <p th:if="${param.logout}" role="status">Vous êtes déconnecté.</p>
+    <form th:action="@{/login}" method="post">
+        <p><label for="username">E-mail</label>
+            <input id="username" name="username" type="email" autocomplete="username" maxlength="150" required></p>
+        <p><label for="password">Mot de passe</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required></p>
+        <button type="submit">Se connecter</button>
+    </form>
+</main>
+</body>
+</html>
