@@ -7,13 +7,16 @@ Le contrat V1 est approuvé. Adam a terminé le développement initial du backen
 
 Afra et Khaled peuvent développer indépendamment leurs interfaces métier à partir du même commit de `main` validé, en utilisant les services réels de `StageMetierI` et, si nécessaire, le jeu de données facultatif `local,demo`. Le login, la navigation d'authentification et `GET /api/session` sont déjà disponibles.
 
-## Guides de prise en main
+## Documentation de travail du Jalon 6
 
+Documents à lire avant de développer : les consignes du dépôt, le guide d'équipe, l'architecture, la sécurité commune, le contrat métier et le contrat de son interface. Les guides de prise en main détaillent les étapes de développement sur chaque branche.
+
+- [AGENTS.md](AGENTS.md) et [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md).
+- [Architecture commune](docs/architecture.md) et [authentification Stateful](docs/security.md).
 - [Installation MariaDB locale et données fictives](docs/guides/installation-locale.md), parcours commun sans Docker.
 - [Afra — développement SSR](docs/guides/afra-ssr.md) et [contrat SSR](docs/contrat-ssr.md), branche `feature/ssr`.
 - [Khaled — développement REST/CSR](docs/guides/khaled-rest-csr.md) et [contrat HTTP/CSR](docs/contrat-http.md), branche `feature/rest-csr`.
 - [Contrat métier commun](docs/contrat-metier.md).
-- [Adam — déploiement Docker](docs/deploiement.md) et [résultats d'intégration](docs/tests/integration.md).
 
 ## Compiler et tester sans Docker
 
@@ -31,18 +34,21 @@ Sous Linux ou macOS, utiliser `./mvnw`. Si le droit d'exécution manque dans une
 
 Les tests activent automatiquement `test` avec H2 en mémoire. Afra et Khaled peuvent compiler et tester sans serveur MariaDB, conteneur, identifiant local ni variable d'environnement. Java cible 17, Spring Boot 3.3.13 et Maven 3.9.16 sont alignés sur les TP. Le parent Boot gère les versions des dépendances, sauf le Layout Dialect 3.4.0.
 
-## Contenu livré
+## Backend livré par Adam
+
+Le dossier [docs/adam](docs/adam/) regroupe la documentation technique et les preuves de vérification des jalons backend achevés. Ces documents servent de référence pour la maintenance, le rapport et l'intégration.
 
 - Classe `GestionStagesApplication` et configuration commune avec `open-in-view=false`.
 - Interface `StageMetierI` avec ses 41 opérations, 20 records DTO, 5 enums et 4 exceptions métier.
 - Packages réservés aux couches suivantes avec documentation de package et dossiers de ressources conservés par `.gitkeep`.
 - Profil local MariaDB et configuration H2 réservée aux tests.
 - Test du contexte Spring et de la connexion H2, tests des contraintes, relations, requêtes, mapping et rollback.
-- Documentation du [modèle persistant](docs/persistance.md) et des [résultats du Jalon 2](docs/tests/persistance.md).
-- Service `StageMetierImpl`, identité stable `ComptePrincipal`/`ActeurCourant` et encodeur BCrypt ; [fonctionnement métier](docs/metier.md) et [résultats du Jalon 3](docs/tests/metier.md).
-- Authentification Stateful et interface minimale de connexion/session ; [fonctionnement et coordination Afra/Khaled](docs/security.md) et [résultats du Jalon 4](docs/tests/security.md).
+- Documentation du [modèle persistant](docs/adam/persistance.md) et des [résultats du Jalon 2](docs/adam/tests/persistance.md).
+- Service `StageMetierImpl`, identité stable `ComptePrincipal`/`ActeurCourant` et encodeur BCrypt ; [fonctionnement métier](docs/adam/metier.md) et [résultats du Jalon 3](docs/adam/tests/metier.md).
+- Authentification Stateful et interface minimale de connexion/session ; [fonctionnement et coordination Afra/Khaled](docs/security.md) et [résultats du Jalon 4](docs/adam/tests/security.md).
+- [Déploiement Docker](docs/adam/deploiement.md) et [résultats d'intégration du Jalon 5](docs/adam/tests/integration.md).
 
-Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance du socle](docs/tests/socle.md).
+Voir aussi les [résultats et la provenance du socle](docs/adam/tests/socle.md).
 
 ## Lancement local
 
@@ -60,7 +66,7 @@ Le script Windows généré a reçu une correction ciblée pour accepter un rép
 
 ## Vérification facultative MariaDB
 
-La suite courante reste autonome sur H2. Adam prépare une base native distincte nommée `gestion_stages_persistence_test` en utf8mb4_bin et un utilisateur limité à cette base (voir [la procédure](docs/tests/integration.md)). Définir `MARIADB_TEST_HOST` (localhost par défaut), `MARIADB_TEST_PORT` (3306), `MARIADB_TEST_USER` et `MARIADB_TEST_PASSWORD`, puis activer explicitement la commande suivante.
+La suite courante reste autonome sur H2. Adam prépare une base native distincte nommée `gestion_stages_persistence_test` en utf8mb4_bin et un utilisateur limité à cette base (voir [la procédure](docs/adam/tests/integration.md)). Définir `MARIADB_TEST_HOST` (localhost par défaut), `MARIADB_TEST_PORT` (3306), `MARIADB_TEST_USER` et `MARIADB_TEST_PASSWORD`, puis activer explicitement la commande suivante.
 
 ```powershell
 $env:RUN_MARIADB_TESTS = "true"

@@ -96,7 +96,7 @@ Les journaux de construction et démarrage sont `.jalon5-compose-build.log` et `
 
 Les services métier, la persistance et l'authentification de base sont livrés. Les tests HTTP réels utilisent uniquement login, navigation, session et refus de sécurité. Les tests de routes métier de Security restent des sondes confinées aux sources de test.
 
-Les guides de développement [Afra](../guides/afra-ssr.md) et [Khaled](../guides/khaled-rest-csr.md) détaillent les responsabilités, branches, services, tests et contrats. L'[installation locale](../guides/installation-locale.md) permet de développer avec MariaDB native et Maven. Les pages métier, leurs contrôleurs et la recette complète SSR/CSR dans le navigateur attendent le Jalon 6.
+Les guides de développement [Afra](../../guides/afra-ssr.md) et [Khaled](../../guides/khaled-rest-csr.md) détaillent les responsabilités, branches, services, tests et contrats. L'[installation locale](../../guides/installation-locale.md) permet de développer avec MariaDB native et Maven. Les pages métier, leurs contrôleurs et la recette complète SSR/CSR dans le navigateur attendent le Jalon 6.
 
 ## Compatibilité et limites
 

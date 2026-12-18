@@ -1,6 +1,6 @@
 # Persistance du Jalon 2
 
-Le modèle et les repositories appartiennent à Adam. Les [contrats métier](contrat-metier.md), [HTTP](contrat-http.md) et [SSR](contrat-ssr.md) conservent leurs signatures et leurs types. Les classes persistent les données nécessaires aux futurs services réels.
+Le modèle et les repositories appartiennent à Adam. Les [contrats métier](../contrat-metier.md), [HTTP](../contrat-http.md) et [SSR](../contrat-ssr.md) conservent leurs signatures et leurs types. Les classes persistent les données nécessaires aux futurs services réels.
 
 ## Modèle et contraintes
 
@@ -45,7 +45,7 @@ Les références suivantes sont les côtés propriétaires, porteurs des clés �
 
 Les deux collections inverses sont `Stage.etapes`, avec `mappedBy="stage"` et tri par ordre, et `EtapeProgression.declarations`, avec `mappedBy="etape"` et tri par identifiant décroissant. Les méthodes `ajouterEtape` et `ajouterDeclaration` synchronisent les deux côtés en mémoire. Leur usage ne persiste pas automatiquement les enfants.
 
-Le [diagramme de classes](uml/metier-persistance/classes-persistance.mmd) représente ces liens. La référence nullable à la déclaration validée évite d'exiger une déclaration lors de la création d'une étape. Les déclarations sont d'abord enregistrées, puis la version validée peut être référencée explicitement.
+Le [diagramme de classes](../uml/metier-persistance/classes-persistance.mmd) représente ces liens. La référence nullable à la déclaration validée évite d'exiger une déclaration lors de la création d'une étape. Les déclarations sont d'abord enregistrées, puis la version validée peut être référencée explicitement.
 
 Aucune association ne déclare de cascade ou de suppression d'orphelin. Une suppression de réunion conserve son stage et son créateur. La suppression explicite d'une planification vide retire d'abord son historique et ses étapes, puis le stage. La décision d'autoriser cette opération sera prise dans la transaction métier.
 
@@ -99,7 +99,7 @@ La base impose les unicités et références structurelles. Deux tables de profi
 
 ## Environnements
 
-Les profils `local` et `test` restent séparés. Le premier utilise MariaDB native avec les variables de connexion documentées dans l'[architecture](architecture.md#installation-locale). Les tests courants fonctionnent sur H2, sans service externe et sans Docker. Les contextes de tests utilisent des bases en mémoire distinctes pour éviter les interférences de schéma.
+Les profils `local` et `test` restent séparés. Le premier utilise MariaDB native avec les variables de connexion documentées dans l'[architecture](../architecture.md#installation-locale). Les tests courants fonctionnent sur H2, sans service externe et sans Docker. Les contextes de tests utilisent des bases en mémoire distinctes pour éviter les interférences de schéma.
 
 Les horodatages `Instant` sont manipulés en UTC avec `hibernate.jdbc.time_zone=UTC`. L'heure des réunions reste un `LocalDateTime` du fuseau métier Africa/Tunis. Les valeurs de test temporelles sont limitées aux microsecondes pour préparer MariaDB.
 

@@ -54,4 +54,4 @@ Après attente, les entités sont rafraîchies explicitement. Si les participant
 
 Les tests H2 utilisent des transactions et contextes authentifiés distincts par thread, des barrières et des attentes bornées. Ils vérifient les résultats et les lignes réellement conservées. Ils ne prouvent pas les collations ni les comportements de verrouillage de MariaDB.
 
-Voir les [résultats et la couverture H2](tests/metier.md), la [configuration Security](security.md) du Jalon 4 et les [tests MariaDB](tests/integration.md) du Jalon 5. Afra conserve le parcours Maven/H2 autonome, puis MariaDB native pour le lancement local.
+Voir les [résultats et la couverture H2](tests/metier.md), la [configuration Security](../security.md) du Jalon 4 et les [tests MariaDB](tests/integration.md) du Jalon 5. Afra conserve le parcours Maven/H2 autonome, puis MariaDB native pour le lancement local.

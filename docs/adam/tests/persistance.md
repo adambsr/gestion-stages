@@ -42,7 +42,7 @@ Les 33 cas de persistance comprennent les invocations des tests paramétrés. Le
 
 Les 30 fichiers Java partagés comprenant l'interface, les 20 DTO, les 5 enums et les 4 exceptions sont identiques au commit de départ. Les trois documents de contrat et le POM sont également inchangés.
 
-Le [modèle persistant](../persistance.md) et le [diagramme de classes](../uml/metier-persistance/classes-persistance.mmd) décrivent les associations, les limites des contraintes et les responsabilités du futur métier.
+Le [modèle persistant](../persistance.md) et le [diagramme de classes](../../uml/metier-persistance/classes-persistance.mmd) décrivent les associations, les limites des contraintes et les responsabilités du futur métier.
 
 La compilation du projet utilise release 17. Le JAR contient le pilote MariaDB et ne contient pas H2. Les tests n'ont exigé aucun serveur, conteneur ni secret. L'exécution directement sous un JDK 17 et les postes des collègues n'ont pas été vérifiés dans cette session.
 

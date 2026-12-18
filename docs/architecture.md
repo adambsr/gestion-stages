@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md), avec login et session minimaux. Le Jalon 5 couvre la [recette native et Docker](tests/integration.md) et le transfert vers les couches web.
+**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](adam/metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md), avec login et session minimaux. Le Jalon 5 couvre la [recette native et Docker](adam/tests/integration.md) et le transfert vers les couches web.
 
 ## Choix issus des TP
 
@@ -43,7 +43,7 @@ Les packages Java partent de `src/main/java/tn/iit/gestionstages/` et leurs test
 | Khaled | `web/rest/` avec `dto/{request,response}/`, `mapper/` et `exception/`, tests `web/rest/`, `static/csr/{enseignant.html,etudiant.html,css/,js/}`. Modules `api.js`, `commun.js`, `enseignant.js` et `etudiant.js` |
 | Afra avec Khaled | `static/commun/css/` pour les styles partagés et Bootstrap local |
 | Adam | POM, Wrapper, fichiers Git, `README.md`, `.env.example`, `.dockerignore`, `Dockerfile`, `compose.yaml`, `application.properties` et variantes `local` et `docker`, `src/test/resources/application{,-test}.properties` |
-| Équipe | `AGENTS.md`, guide, contrats et architecture. Adam coordonne les modifications. Au fil des jalons, chaque auteur ajoute ses résultats dans `docs/tests/` et ses figures dans `docs/uml/{ssr,rest-csr,metier-persistance}/`. Rapport commun sous `docs/rapport/`. |
+| Équipe | `AGENTS.md`, guide, contrats et architecture. Adam coordonne les modifications. La documentation backend et ses résultats sont regroupés dans `docs/adam/` et `docs/adam/tests/`. Chaque auteur documente ses résultats pour le rapport commun et ajoute ses figures dans `docs/uml/{ssr,rest-csr,metier-persistance}/`. Rapport commun sous `docs/rapport/`. |
 
 ## Persistance
 
@@ -136,7 +136,7 @@ Rendre les paramètres communs disponibles aussi en test, en particulier `open-i
 
 ## Déploiement et vérification par Adam uniquement
 
-Construction multi-stage avec Wrapper et JDK 17, exécution JRE 17. Service `app`, profil `docker`, port 8080 publié sur localhost. Service `db`, image `mariadb:10.11`, port 3306 uniquement interne, contrôle de disponibilité avant démarrage de l'application. Volume `mariadb_data` monté sur `/var/lib/mysql`. Voir la [procédure Docker](deploiement.md) et le [diagramme physique](uml/metier-persistance/deploiement.mmd).
+Construction multi-stage avec Wrapper et JDK 17, exécution JRE 17. Service `app`, profil `docker`, port 8080 publié sur localhost. Service `db`, image `mariadb:10.11`, port 3306 uniquement interne, contrôle de disponibilité avant démarrage de l'application. Volume `mariadb_data` monté sur `/var/lib/mysql`. Voir la [procédure Docker](adam/deploiement.md) et le [diagramme physique](uml/metier-persistance/deploiement.mmd).
 
 ```powershell
 docker compose config --quiet

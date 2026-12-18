@@ -6,7 +6,7 @@ Le Jalon 5 livre le déploiement du backend, conformément à l'énoncé. Les pa
 
 Deux services Compose, app et db, sur le réseau du projet. Spring Boot contient Tomcat, Security Stateful, métier et JPA. Le navigateur accède à l'application sur localhost:8080. MariaDB écoute sur le port interne 3306, sans publication du port hôte. Le volume nommé mariadb_data conserve les fichiers de données du serveur.
 
-Le [diagramme de déploiement](uml/metier-persistance/deploiement.mmd) représente les trois tiers physiques et leurs connexions. Les couches métier et persistance restent réunies dans le même JAR. Les sessions HTTP existent dans la mémoire de l'application, et les comptes/stages dans MariaDB.
+Le [diagramme de déploiement](../uml/metier-persistance/deploiement.mmd) représente les trois tiers physiques et leurs connexions. Les couches métier et persistance restent réunies dans le même JAR. Les sessions HTTP existent dans la mémoire de l'application, et les comptes/stages dans MariaDB.
 
 Le Dockerfile construit le JAR avec le Wrapper et le JDK 17, puis le lance avec un JRE 17 sous un utilisateur non root. Le contexte Docker ne comprend que les sources et les fichiers Maven requis. Le profil docker configure le pilote MariaDB, UTC et le schéma en mode update. MariaDB utilise utf8mb4_bin et un volume persistant.
 
@@ -90,4 +90,4 @@ La commande down seule conserve le volume. Ne pas utiliser down -v ni de prune g
 
 Le login et /api/session sont fonctionnels. Les destinations /admin/stages et /csr/*.html, les endpoints de suivi et la recette navigateur métier complète sont livrés au jalon web. Les données métiers sont vérifiées via StageMetierI et la persistance, pas via des endpoints fictifs de production.
 
-Voir [les résultats du Jalon 5](tests/integration.md). Pour Afra et Khaled, la procédure de développement sans conteneur reste [l'installation locale](guides/installation-locale.md).
+Voir [les résultats du Jalon 5](tests/integration.md). Pour Afra et Khaled, la procédure de développement sans conteneur reste [l'installation locale](../guides/installation-locale.md).

@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 5 autorisé.** Adam a confirmé la vérification et la fusion des Jalons 1 à 4 dans main. Le plan d'intégration sur `feature/docker-integration` couvre MariaDB, Docker, tests backend et guides pour Afra et Khaled. L'autorisation actuelle couvre le Jalon 5, sans commit, push, fusion ou démarrage du Jalon 6. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats d'intégration](docs/tests/integration.md).
+**État — Contrats approuvés, Jalon 6 autorisé.** Adam a confirmé que les Jalons 0 à 5 sont terminés, vérifiés et fusionnés dans `main`. Afra et Khaled peuvent développer indépendamment leurs interfaces sur `feature/ssr` et `feature/rest-csr`, avec le backend réel. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats d'intégration](docs/adam/tests/integration.md).
 
 ## Lecture et validation
 

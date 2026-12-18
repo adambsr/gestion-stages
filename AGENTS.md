@@ -6,7 +6,7 @@ Mini-projet IIT du cours *Architectures logicielles évoluées — Framework Spr
 
 1. Lire le [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md). Les contrats V1 sont approuvés et les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Respecter le périmètre du Jalon 6 autorisé ci-dessous et la procédure d'évolution des contrats.
 2. Appliquer, par ordre de priorité, l'énoncé `Projet Spring Boot.pdf` (p. 1–4), les précisions du professeur dans `Notes Projet Zayeni.txt`, les contrats approuvés et les conventions des TP. Les sources de cours sont dans le dossier parent sur le poste de référence. En cas de contradiction, signaler l'écart et corriger le contrat avant le code.
-3. Lire le [contrat métier](docs/contrat-metier.md) et le contrat de l'interface concernée, [SSR](docs/contrat-ssr.md) ou [HTTP/CSR](docs/contrat-http.md). Consulter l'[architecture](docs/architecture.md) pour le modèle, les profils, l'installation et les tests.
+3. Lire le [contrat métier](docs/contrat-metier.md) et le contrat de l'interface concernée, [SSR](docs/contrat-ssr.md) ou [HTTP/CSR](docs/contrat-http.md). Consulter l'[architecture](docs/architecture.md) pour le modèle et les profils, et le [guide Security](docs/security.md) pour la connexion, les sessions et CSRF.
 4. Examiner les modifications en cours et préserver le travail de chacun. Ne jamais réinitialiser, écraser, reformater ou déplacer les fichiers d'un collègue sans coordination.
 
 ## Responsabilités et dépendances
@@ -54,13 +54,15 @@ Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans ser
 
 ## Séquence de développement approuvée
 
-Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Adam a achevé le développement initial du backend, avec le socle Maven, la persistance, les 41 opérations métier, Spring Security et l'infrastructure MariaDB/Docker. Voir les [résultats d'intégration](docs/tests/integration.md). Adam reste responsable de la maintenance du backend, de l'intégration commune et du déploiement.
+Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Adam a achevé le développement initial du backend, avec le socle Maven, la persistance, les 41 opérations métier, Spring Security et l'infrastructure MariaDB/Docker. Voir les [résultats d'intégration](docs/adam/tests/integration.md). Adam reste responsable de la maintenance du backend, de l'intégration commune et du déploiement.
 
 **Le Jalon 6 est explicitement autorisé.** Afra et Khaled peuvent commencer et développer indépendamment leurs couches web en utilisant les services réels de `StageMetierI`. Le jeu de données facultatif `local,demo` permet de travailler sur la base dédiée `gestion_stages_demo` avant l'intégration complète des écrans. Les doubles restent réservés aux tests isolés.
 
 - Afra développe SSR sur `feature/ssr`. Suivre son [guide de développement](docs/guides/afra-ssr.md) et le [contrat SSR](docs/contrat-ssr.md).
 - Khaled développe REST/CSR sur `feature/rest-csr`. Suivre son [guide de développement](docs/guides/khaled-rest-csr.md) et le [contrat HTTP/CSR](docs/contrat-http.md).
 - Les deux membres appliquent le [contrat métier commun](docs/contrat-metier.md) et utilisent le [guide d'installation locale sans Docker](docs/guides/installation-locale.md), qui décrit aussi les données fictives.
+
+Les consignes de ce fichier, le guide d'équipe, les trois contrats, l'architecture, la sécurité commune et les guides de développement constituent la documentation de travail du Jalon 6. Les documents backend achevés d'Adam sont regroupés dans [docs/adam](docs/adam/) : [métier](docs/adam/metier.md), [persistance](docs/adam/persistance.md), [déploiement](docs/adam/deploiement.md) et [preuves de tests](docs/adam/tests/). Ils servent de référence pour le rapport et l'intégration, selon les besoins de chaque membre.
 
 ## Contrat, Git et validation
 

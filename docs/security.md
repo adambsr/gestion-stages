@@ -109,6 +109,6 @@ La propriété gestion-stages.admin.initialisation-active vaut true par défaut.
 
 ## Vérification et étapes suivantes
 
-Voir les [résultats Security](tests/security.md). Maven et H2 suffisent pour compiler et tester, sans Docker ni MariaDB native. Les consignes de lancement local et les invites masquées restent dans l'[architecture](architecture.md#installation-locale).
+Voir les [résultats Security](adam/tests/security.md). Maven et H2 suffisent pour compiler et tester, sans Docker ni MariaDB native. Les consignes de lancement local et les invites masquées restent dans l'[architecture](architecture.md#installation-locale).
 
-Les [résultats du Jalon 5](tests/integration.md) complètent les vérifications Security H2 avec MariaDB native, le serveur HTTP réel et Docker. Les couches métier web restent au jalon d'Afra et Khaled.
+Les [résultats du Jalon 5](adam/tests/integration.md) complètent les vérifications Security H2 avec MariaDB native, le serveur HTTP réel et Docker. Les couches métier web restent au jalon d'Afra et Khaled.
