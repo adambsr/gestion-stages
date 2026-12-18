@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 2 autorisé.** Adam a confirmé dans cette session que la documentation et les contrats sont approuvés, puis a demandé le socle commun sur `setup/contrat-socle`. Le socle a été fusionné dans main. Adam a ensuite approuvé le plan de persistance sur feature/metier-persistance. L'autorisation actuelle couvre le Jalon 2, sans commit, push, fusion ou démarrage du métier. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Les [résultats du socle](docs/tests/socle.md) documentent sa vérification.
+**État — Contrats approuvés, Jalon 3 autorisé.** Adam a confirmé l'approbation de la documentation et des contrats. Les Jalons 1 et 2 sont vérifiés et fusionnés dans main. Il a approuvé le plan métier sur `feature/metier-services`, y compris la préparation minimale du principal stable et d'ActeurCourant. L'autorisation actuelle couvre le Jalon 3, sans commit, push, fusion ou démarrage du Jalon 4. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les interfaces V1 restent inchangés. Voir les [résultats métier](docs/tests/metier.md).
 
 ## Lecture et validation
 

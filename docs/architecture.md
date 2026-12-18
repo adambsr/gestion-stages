@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les paramètres et procédures ci-dessous décrivent le socle à mettre en place après validation collective. Le Jalon 1 fournit maintenant le socle Maven, le Wrapper, les déclarations métier et le contexte H2 testés. Voir le [README](../README.md) et les [résultats](tests/socle.md). Le Jalon 2 ajoute les entités, repositories et le mapping de lecture décrits dans la [documentation de persistance](persistance.md). Adam terminera ensuite métier, Security et infrastructure de base avant le travail web d'Afra et de Khaled. Les réalisations fonctionnelles et le déploiement restent aux jalons suivants.
+**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](metier.md), avec leurs [résultats H2](tests/metier.md). Les procédures de lancement complet ci-dessous restent la cible des jalons suivants. Adam terminera Security et l'infrastructure native avant le travail web d'Afra et de Khaled.
 
 ## Choix issus des TP
 
@@ -85,6 +85,8 @@ Les lectures sont `@Transactional(readOnly = true)`, les mutations `@Transaction
 ## Sécurité commune
 
 Adam configure `SecurityFilterChain`, `@EnableMethodSecurity`, `@PreAuthorize`, `CompteUserDetailsService`, `ActeurCourant`, `BCryptPasswordEncoder` et `RoleAuthenticationSuccessHandler`. Traduire les rôles en autorités `ROLE_ADMIN`, `ROLE_ENSEIGNANT`, `ROLE_ETUDIANT`.
+
+Au Jalon 3, seuls `ComptePrincipal`, `ActeurCourant` et le bean BCrypt sont livrés avec les contrôles du service. Le principal transporte l'identifiant stable du compte ; le métier recharge son rôle, son activation et ses droits. La connexion réelle et la configuration HTTP restent au Jalon 4.
 
 - Public pour `/login` et ses seuls assets nécessaires. Session requise pour le reste. Restreindre `/admin/**` à ADMIN, chaque page CSR à son rôle, les assets CSR aux comptes connectés, `/api/session` à tous les comptes actifs et `/api/stages/**` aux deux rôles de suivi.
 - Vérifier dans le métier le compte actif et les droits sur le stage et ses enfants. Une ancienne session ne donne aucun droit après réaffectation.

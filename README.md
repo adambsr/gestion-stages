@@ -1,9 +1,9 @@
-# GestionStages — socle et persistance
+# GestionStages — socle, persistance et métier
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Jalon 1 fusionné dans main. Jalon 2 sur `feature/metier-persistance` depuis le commit `8fef0b3`.
+Jalons 1 et 2 fusionnés dans main. Jalon 3 réalisé sur `feature/metier-services` depuis le commit `b678690`.
 
-Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Les règles métier et Security seront intégrées par Adam avant le démarrage des interfaces web.
+Le contrat V1 est approuvé selon la confirmation communiquée par Adam. Le socle fournit le démarrage Spring Boot, les dépendances, les packages et les déclarations métier communes. Le Jalon 2 ajoute 11 entités JPA, 11 repositories Spring Data et un mapper de lecture testé. Le Jalon 3 implémente les 41 opérations métier, leurs transactions, autorisations, validations et événements. Spring Security et l'infrastructure native seront finalisés par Adam avant le démarrage des interfaces web.
 
 ## Compiler et tester sans Docker
 
@@ -29,6 +29,7 @@ Les tests activent automatiquement `test` avec H2 en mémoire. Afra peut compile
 - Profil local MariaDB et configuration H2 réservée aux tests.
 - Test du contexte Spring et de la connexion H2, tests des contraintes, relations, requêtes, mapping et rollback.
 - Documentation du [modèle persistant](docs/persistance.md) et des [résultats du Jalon 2](docs/tests/persistance.md).
+- Service `StageMetierImpl`, identité stable `ComptePrincipal`/`ActeurCourant` et encodeur BCrypt ; [fonctionnement métier](docs/metier.md) et [résultats du Jalon 3](docs/tests/metier.md).
 
 Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) fixent les responsabilités. Voir les [résultats et la provenance du socle](docs/tests/socle.md).
 
@@ -36,7 +37,7 @@ Les [contrats](Repartition_et_Contrat_SpringBoot.md) et [AGENTS.md](AGENTS.md) f
 
 Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Voir l'[installation MariaDB native](docs/architecture.md#installation-locale), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`.
 
-H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. Les pages et endpoints fonctionnels ainsi que la sécurité du contrat ne sont pas encore implémentés. Spring Security conserve son auto-configuration standard. Les identifiants fictifs des tests sont réservés aux tests.
+H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. Les pages, endpoints et la connexion applicative ne sont pas encore implémentés. Les contrôles métier sont actifs ; Spring Security conserve son auto-configuration HTTP standard jusqu'au Jalon 4. Les identifiants fictifs des tests sont réservés aux tests.
 
 ## Initializr et Wrapper
 
