@@ -75,6 +75,8 @@ a:hover { color: var(--pin-fonce); }
 .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
 .champs .large { grid-column: 1 / -1; }
 .form-control.invalide { border-color: #b3261e; }
+.intitule { display: block; margin-bottom: 5px; font-weight: 700; }
+.lecture { margin: 0; padding: 10px 0 5px; }
 .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
 .boutons form { margin: 0; }
 .formulaire .boutons { margin-top: 14px; }
@@ -93,6 +95,14 @@ a:hover { color: var(--pin-fonce); }
 .secondaire { display: block; color: var(--discret); font-size: 13px; }
 .dates { white-space: nowrap; }
 .coupable { overflow-wrap: anywhere; }
+
+/* Detail d'un stage */
+.retour { display: inline-block; margin-bottom: 14px; }
+h2 { margin: 32px 0 14px; font-size: 21px; font-weight: 600; }
+.fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px 28px; padding: 24px; }
+.fiche dt { color: var(--discret); font-size: 14px; font-weight: 400; }
+.fiche dd { font-weight: 600; }
+.fiche .secondaire { font-weight: 400; }
 
 /* Etat du stage */
 .etat { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }

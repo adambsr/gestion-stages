@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Détail du stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <a class="retour" th:href="@{/admin/stages}">Retour à la liste des stages</a>
+    <div class="titre-page">
+        <h1 class="coupable" th:text="${stage.sujet}"></h1>
+        <span class="etat" th:classappend="|etat-${etat}|" th:text="#{${'etat.' + etat}}"></span>
+        <div class="boutons actions">
+            <a class="btn btn-default" th:unless="${etat.name() == 'TERMINE'}"
+               th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}">Modifier</a>
+            <form th:if="${etat.name() == 'PLANIFIE'}" th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}" method="post"
+                  onsubmit="return confirm('Confirmez-vous la suppression de ce stage ?')">
+                <button class="btn btn-danger" type="submit">Supprimer</button>
+            </form>
+        </div>
+    </div>
+    <dl class="panel panel-default fiche">
+        <div>
+            <dt>Étudiant</dt>
+            <dd><span th:text="|${stage.prenomEtudiant} ${stage.nomEtudiant}|"></span>
+                <span class="secondaire" th:text="${stage.matriculeEtudiant}"></span></dd>
+        </div>
+        <div>
+            <dt>Entreprise</dt>
+            <dd class="coupable" th:text="${stage.raisonSociale}"></dd>
+        </div>
+        <div>
+            <dt>Encadrant</dt>
+            <dd th:text="${stage.enseignantId == null} ? 'Non affecté' : |${stage.prenomEnseignant} ${stage.nomEnseignant}|"></dd>
+        </div>
+        <div>
+            <dt>Période</dt>
+            <dd th:text="|Du ${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}|"></dd>
+        </div>
+        <div>
+            <dt>Étapes validées</dt>
+            <dd class="etapes">
+                <i th:each="n : ${#numbers.sequence(1, stage.nombreEtapes)}" aria-hidden="true"
+                   th:classappend="${n <= stage.nombreEtapesValidees} ? 'validee'"></i>
+                <span th:text="|${stage.nombreEtapesValidees} / ${stage.nombreEtapes}|"></span>
+            </dd>
+        </div>
+    </dl>
+    <h2>Historique</h2>
+    <p th:if="${#lists.isEmpty(historique)}" class="vide">Aucun événement enregistré.</p>
+    <div th:unless="${#lists.isEmpty(historique)}" class="tableau">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Auteur</th><th scope="col">État du stage</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${historique}">
+                <td data-titre="Date" class="dates"
+                    th:text="${#temporals.format(h.dateEvenement.atZone('Africa/Tunis'), 'dd/MM/yyyy HH:mm')}"></td>
+                <td data-titre="Événement" class="principal" th:text="#{${'evenement.' + h.evenement}}"></td>
+                <td data-titre="Auteur" th:text="${h.auteur}"></td>
+                <td data-titre="État"><span th:if="${h.nouvelEtat}" class="etat" th:classappend="|etat-${h.nouvelEtat}|"
+                                            th:text="#{${'etat.' + h.nouvelEtat}}"></span>
+                    <span th:unless="${h.nouvelEtat}" class="secondaire">Inchangé</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
