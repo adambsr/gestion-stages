@@ -12,6 +12,15 @@
         <h1 class="coupable" th:text="${stage.sujet}"></h1>
         <span class="etat" th:classappend="|etat-${etat}|" th:text="#{${'etat.' + etat}}"></span>
         <div class="boutons actions">
+            <form th:if="${etat.name() == 'PLANIFIE' and stage.enseignantId != null}" method="post"
+                  th:action="@{/admin/stages/{id}/demarrer(id=${stage.id})}"
+                  onsubmit="return confirm('Démarrer ce stage ? Il ne pourra plus être supprimé.')">
+                <button class="btn btn-primary" type="submit">Démarrer le stage</button>
+            </form>
+            <a class="btn" th:unless="${etat.name() == 'TERMINE'}"
+               th:classappend="${stage.enseignantId == null} ? 'btn-primary' : 'btn-default'"
+               th:href="@{/admin/stages/{id}/affectation(id=${stage.id})}"
+               th:text="${stage.enseignantId == null} ? 'Affecter un encadrant' : 'Changer d\'encadrant'"></a>
             <a class="btn btn-default" th:unless="${etat.name() == 'TERMINE'}"
                th:href="@{/admin/stages/{id}/modifier(id=${stage.id})}">Modifier</a>
             <form th:if="${etat.name() == 'PLANIFIE'}" th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}" method="post"
@@ -47,7 +56,11 @@
             </dd>
         </div>
     </dl>
-    <h2>Historique</h2>
+    <p><a th:href="@{/admin/stages/{id}/etat(id=${stage.id})}">Consulter l'état du stage</a></p>
+    <div class="titre-section">
+        <h2>Historique</h2>
+        <a th:href="@{/admin/stages/{id}/historique(id=${stage.id})}">Voir l'historique détaillé</a>
+    </div>
     <p th:if="${#lists.isEmpty(historique)}" class="vide">Aucun événement enregistré.</p>
     <div th:unless="${#lists.isEmpty(historique)}" class="tableau">
         <table class="table">

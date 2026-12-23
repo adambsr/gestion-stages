@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>État du stage</title>
+</head>
+<body>
+<div layout:fragment="content" class="formulaire">
+    <a class="retour" th:href="@{/admin/stages/{id}(id=${stageId})}">Retour au stage</a>
+    <div class="titre-page">
+        <h1 th:text="|État du stage n° ${stageId}|"></h1>
+    </div>
+    <div class="panel panel-default panel-body">
+        <span class="etat" th:classappend="|etat-${etat}|" th:text="#{${'etat.' + etat}}"></span>
+        <!-- valeur renvoyee par getEtat(id) -->
+        <span class="secondaire" th:text="${etat}"></span>
+    </div>
+</div>
+</body>
+</html>

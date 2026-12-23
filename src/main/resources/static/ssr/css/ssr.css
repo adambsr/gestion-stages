@@ -104,6 +104,24 @@ h2 { margin: 32px 0 14px; font-size: 21px; font-weight: 600; }
 .fiche dd { font-weight: 600; }
 .fiche .secondaire { font-weight: 400; }
 
+.titre-section { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 20px; }
+
+/* Statistiques */
+.indicateurs { padding: 28px; }
+.indicateurs .total { margin: 0; color: var(--discret); }
+.indicateurs .total strong { margin-right: 6px; color: var(--texte); font-size: 44px; font-weight: 600; line-height: 1; }
+.repartition { display: flex; gap: 3px; height: 18px; margin-bottom: 16px; border-radius: 6px; overflow: hidden; }
+.repartition i { flex-basis: 0; }
+.indicateurs dl { display: flex; flex-wrap: wrap; gap: 12px 48px; margin: 0; }
+.indicateurs dt { display: flex; align-items: center; gap: 8px; color: var(--discret); font-weight: 400; }
+.indicateurs dt i { width: 12px; height: 12px; border-radius: 3px; }
+.indicateurs dd { font-size: 26px; font-weight: 600; }
+.part-planifie { background: #8296ab; }
+.part-en-cours { background: var(--safran); }
+.part-termine { background: #2f9270; }
+.part-affecte { background: var(--pin); }
+.part-sans-encadrant { background: #b9c8c6; }
+
 /* Etat du stage */
 .etat { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .etat-PLANIFIE { color: #3d4f63; background: #e2e8ef; }

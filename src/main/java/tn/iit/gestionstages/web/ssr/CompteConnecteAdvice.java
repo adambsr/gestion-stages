@@ -10,7 +10,7 @@ import tn.iit.gestionstages.metier.dto.CompteVue;
  * la page de connexion est publique et n'a pas de compte courant.
  */
 @ControllerAdvice(assignableTypes = {StageController.class, EtudiantController.class,
-        EnseignantController.class, EntrepriseController.class})
+        EnseignantController.class, EntrepriseController.class, StatistiqueController.class})
 public class CompteConnecteAdvice {
 
     private final StageMetierI metier;
