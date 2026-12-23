@@ -4,10 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion — GestionStages</title>
+    <style th:replace="~{fragments/style-public :: style}"></style>
 </head>
 <body>
+<aside class="presentation">
+    <strong>GestionStages</strong>
+    <p>Gestion des stages et du suivi des étudiants, en trois étapes validées par l'encadrant.</p>
+    <ol class="parcours">
+        <li>Analyse et cadrage</li>
+        <li>Réalisation</li>
+        <li>Finalisation et rapport</li>
+    </ol>
+</aside>
 <main>
-    <h1>Connexion à GestionStages</h1>
+    <h1>Connexion</h1>
     <p th:if="${param.error}" role="alert">Identifiants invalides.</p>
     <p th:if="${param.logout}" role="status">Vous êtes déconnecté.</p>
     <form th:action="@{/login}" method="post">

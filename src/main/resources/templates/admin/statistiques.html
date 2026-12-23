@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Statistiques</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="titre-page">
+        <h1>Statistiques des stages</h1>
+    </div>
+    <section class="panel panel-default indicateurs">
+        <p class="total"><strong id="total" th:text="${statistiques.total}"></strong>
+            <span th:text="${statistiques.total == 1} ? 'stage au total' : 'stages au total'"></span></p>
+        <h2>Par état</h2>
+        <!-- largeur de chaque part proportionnelle au nombre de stages -->
+        <div class="repartition" aria-hidden="true" th:if="${statistiques.total > 0}">
+            <i class="part-planifie" th:style="|flex-grow: ${statistiques.planifies}|"></i>
+            <i class="part-en-cours" th:style="|flex-grow: ${statistiques.enCours}|"></i>
+            <i class="part-termine" th:style="|flex-grow: ${statistiques.termines}|"></i>
+        </div>
+        <dl>
+            <div><dt><i class="part-planifie" aria-hidden="true"></i>Planifiés</dt><dd id="planifies" th:text="${statistiques.planifies}"></dd></div>
+            <div><dt><i class="part-en-cours" aria-hidden="true"></i>En cours</dt><dd id="enCours" th:text="${statistiques.enCours}"></dd></div>
+            <div><dt><i class="part-termine" aria-hidden="true"></i>Terminés</dt><dd id="termines" th:text="${statistiques.termines}"></dd></div>
+        </dl>
+        <h2>Encadrement</h2>
+        <div class="repartition" aria-hidden="true" th:if="${statistiques.total > 0}">
+            <i class="part-affecte" th:style="|flex-grow: ${statistiques.affectes}|"></i>
+            <i class="part-sans-encadrant" th:style="|flex-grow: ${statistiques.sansEncadrant}|"></i>
+        </div>
+        <dl>
+            <div><dt><i class="part-affecte" aria-hidden="true"></i>Avec encadrant</dt><dd id="affectes" th:text="${statistiques.affectes}"></dd></div>
+            <div><dt><i class="part-sans-encadrant" aria-hidden="true"></i>Sans encadrant</dt><dd id="sansEncadrant" th:text="${statistiques.sansEncadrant}"></dd></div>
+        </dl>
+    </section>
+</div>
+</body>
+</html>

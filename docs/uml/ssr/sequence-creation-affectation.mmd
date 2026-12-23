@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor Admin as Administrateur
+    participant S as Spring Security
+    participant C as StageController
+    participant M as StageMetierI
+    participant V as Thymeleaf
+
+    Note over Admin,V: Création du stage
+    Admin->>S: POST /admin/stages (formulaire, _csrf)
+    S->>C: Rôle ADMIN et jeton CSRF vérifiés
+    C->>C: @Valid StageForm, BindingResult
+    alt Formulaire invalide
+        C->>V: admin/stages/form, erreurs et saisie conservée
+        V-->>Admin: 200, formulaire réaffiché
+    else Formulaire valide et stage accepté par le métier
+        C->>M: creerStage(StageDonnees)
+        M-->>C: StageVue (PLANIFIE, sans encadrant)
+        C-->>Admin: 302 vers /admin/stages/{id}, message succes
+    end
+
+    Note over Admin,V: Affectation de l'encadrant
+    Admin->>S: GET /admin/stages/{id}/affectation
+    S->>C: Requête autorisée
+    C->>M: consulterStage(id), listerEnseignants()
+    M-->>C: StageVue, List<EnseignantVue>
+    C->>V: admin/stages/affectation
+    V-->>Admin: 200, liste des enseignants actifs
+    Admin->>S: POST /admin/stages/{id}/affectation (enseignantId, _csrf)
+    S->>C: Rôle ADMIN et jeton CSRF vérifiés
+    C->>M: affecterEncadrant(id, enseignantId)
+    M-->>C: StageVue avec encadrant
+    C-->>Admin: 302 vers /admin/stages/{id}
+    Admin->>S: GET /admin/stages/{id}
+    S->>C: Requête autorisée
+    C->>M: consulterStage(id), getEtat(id), consulterHistorique(id)
+    M-->>C: StageVue, EtatStage, List<HistoriqueVue>
+    C->>V: admin/stages/detail
+    V-->>Admin: 200, page HTML du stage

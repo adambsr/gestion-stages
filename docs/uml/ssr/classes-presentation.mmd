@@ -1,0 +1,69 @@
+classDiagram
+    direction LR
+    class AccueilController {
+        +login() accueil() administration()
+    }
+    class StageController {
+        +liste() nouveau() ajouter()
+        +detail() modifier() enregistrer()
+        +supprimer() affectation() affecter()
+        +demarrer() etat() historique()
+    }
+    class EtudiantController {
+        +liste() nouveau() ajouter()
+        +modifier() enregistrer() supprimer()
+    }
+    class EnseignantController {
+        +liste() nouveau() ajouter()
+        +modifier() enregistrer() supprimer()
+    }
+    class EntrepriseController {
+        +liste() nouveau() ajouter()
+        +modifier() enregistrer() supprimer()
+    }
+    class CompteController {
+        +definirActivation()
+    }
+    class StatistiqueController {
+        +statistiques()
+    }
+    class CompteConnecteAdvice {
+        <<ControllerAdvice>>
+        +compteConnecte() CompteVue
+    }
+    class StageMetierI {
+        <<interface>>
+    }
+    class StageForm {
+        etudiantId, entrepriseId
+        sujet, dateDebut, dateFin
+        +versDonnees() StageDonnees
+    }
+    class AffectationForm {
+        enseignantId
+    }
+    class EtudiantForm {
+        matricule, nom, prenom, email, classe
+        +versDonnees() EtudiantDonnees
+    }
+    class EnseignantForm {
+        nom, prenom, email, specialite
+        +versDonnees() EnseignantDonnees
+    }
+    class EntrepriseForm {
+        raisonSociale, adresse, email, telephone
+        +versDonnees() EntrepriseDonnees
+    }
+    StageForm <.. StageController
+    AffectationForm <.. StageController
+    EtudiantForm <.. EtudiantController
+    EnseignantForm <.. EnseignantController
+    EntrepriseForm <.. EntrepriseController
+    StageController --> StageMetierI
+    EtudiantController --> StageMetierI
+    EnseignantController --> StageMetierI
+    EntrepriseController --> StageMetierI
+    CompteController --> StageMetierI
+    StatistiqueController --> StageMetierI
+    AccueilController --> StageMetierI
+    CompteConnecteAdvice --> StageMetierI

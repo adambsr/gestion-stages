@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Liste des stages</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="titre-page">
+        <h1>Liste des stages</h1>
+        <span class="compteur" th:unless="${#lists.isEmpty(stages)}"
+              th:text="|${#lists.size(stages)} ${#lists.size(stages) == 1 ? 'stage' : 'stages'}|"></span>
+        <a class="btn btn-primary actions" th:href="@{/admin/stages/nouveau}">Ajouter un stage</a>
+    </div>
+    <p th:if="${#lists.isEmpty(stages)}" class="vide">Aucun stage enregistré.</p>
+    <div th:unless="${#lists.isEmpty(stages)}" class="tableau">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Sujet</th><th scope="col">Étudiant</th><th scope="col">Entreprise</th>
+                <th scope="col">Encadrant</th><th scope="col">Période</th>
+                <th scope="col">État</th><th scope="col">Étapes validées</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${stages}">
+                <td data-titre="Sujet" class="principal"><a th:href="@{/admin/stages/{id}(id=${s.id})}" th:text="${s.sujet}"></a></td>
+                <td data-titre="Étudiant"><div>
+                    <span th:text="|${s.prenomEtudiant} ${s.nomEtudiant}|"></span>
+                    <span class="secondaire" th:text="${s.matriculeEtudiant}"></span>
+                </div></td>
+                <td data-titre="Entreprise" th:text="${s.raisonSociale}"></td>
+                <td data-titre="Encadrant" th:text="${s.enseignantId == null} ? 'Non affecté' : |${s.prenomEnseignant} ${s.nomEnseignant}|"></td>
+                <td data-titre="Période" class="dates"><div>
+                    <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></span>
+                    <span class="secondaire" th:text="|au ${#temporals.format(s.dateFin, 'dd/MM/yyyy')}|"></span>
+                </div></td>
+                <td data-titre="État"><span class="etat" th:classappend="|etat-${s.etat}|" th:text="#{${'etat.' + s.etat}}"></span></td>
+                <td data-titre="Étapes"><div class="etapes">
+                    <i th:each="n : ${#numbers.sequence(1, s.nombreEtapes)}" aria-hidden="true"
+                       th:classappend="${n <= s.nombreEtapesValidees} ? 'validee'"></i>
+                    <span th:text="|${s.nombreEtapesValidees} / ${s.nombreEtapes}|"></span>
+                </div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

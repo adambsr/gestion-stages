@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Liste des étudiants</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="titre-page">
+        <h1>Liste des étudiants</h1>
+        <span class="compteur" th:unless="${#lists.isEmpty(etudiants)}"
+              th:text="|${#lists.size(etudiants)} ${#lists.size(etudiants) == 1 ? 'étudiant' : 'étudiants'}|"></span>
+        <a class="btn btn-primary actions" th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a>
+    </div>
+    <p th:if="${#lists.isEmpty(etudiants)}" class="vide">Aucun étudiant enregistré.</p>
+    <div th:unless="${#lists.isEmpty(etudiants)}" class="tableau">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Étudiant</th><th scope="col">E-mail</th><th scope="col">Classe</th>
+                <th scope="col">Compte</th><th scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${etudiants}">
+                <td data-titre="Étudiant"><div>
+                    <span class="principal" th:text="|${e.prenom} ${e.nom}|"></span>
+                    <span class="secondaire" th:text="${e.matricule}"></span>
+                </div></td>
+                <td data-titre="E-mail" class="coupable" th:text="${e.email}"></td>
+                <td data-titre="Classe" th:text="${e.classe}"></td>
+                <td data-titre="Compte"><span class="etat" th:classappend="${e.actif} ? 'compte-actif' : 'compte-inactif'"
+                                              th:text="${e.actif} ? 'Actif' : 'Inactif'"></span></td>
+                <td data-titre="Actions"><div class="boutons">
+                    <a class="btn btn-default btn-sm" th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}"
+                       th:attr="aria-label=|Modifier ${e.prenom} ${e.nom}|">Modifier</a>
+                    <form th:action="@{/admin/comptes/{id}/activation(id=${e.compteId}, origine='etudiants')}" method="post">
+                        <input type="hidden" name="actif" th:value="${!e.actif}">
+                        <button class="btn btn-default btn-sm" type="submit" th:text="${e.actif} ? 'Désactiver' : 'Activer'"
+                                th:attr="aria-label=|${e.actif ? 'Désactiver' : 'Activer'} le compte de ${e.prenom} ${e.nom}|"></button>
+                    </form>
+                    <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                          onsubmit="return confirm('Confirmez-vous la suppression de cet étudiant ?')">
+                        <button class="btn btn-danger btn-sm" type="submit"
+                                th:attr="aria-label=|Supprimer ${e.prenom} ${e.nom}|">Supprimer</button>
+                    </form>
+                </div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

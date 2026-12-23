@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Historique du stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <a class="retour" th:href="@{/admin/stages/{id}(id=${stage.id})}">Retour au stage</a>
+    <div class="titre-page">
+        <h1>Historique du stage</h1>
+        <span class="compteur coupable" th:text="${stage.sujet}"></span>
+    </div>
+    <p th:if="${#lists.isEmpty(historique)}" class="vide">Aucun événement enregistré.</p>
+    <div th:unless="${#lists.isEmpty(historique)}" class="tableau">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Date</th><th scope="col">Événement</th><th scope="col">Détail</th>
+                <th scope="col">Auteur</th><th scope="col">Ancien état</th><th scope="col">Nouvel état</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${historique}">
+                <td data-titre="Date" class="dates"
+                    th:text="${#temporals.format(h.dateEvenement.atZone('Africa/Tunis'), 'dd/MM/yyyy HH:mm')}"></td>
+                <td data-titre="Événement" class="principal" th:text="#{${'evenement.' + h.evenement}}"></td>
+                <td data-titre="Détail" th:text="${h.detail}"></td>
+                <td data-titre="Auteur" th:text="${h.auteur}"></td>
+                <td data-titre="Ancien état"><span th:if="${h.ancienEtat}" class="etat" th:classappend="|etat-${h.ancienEtat}|"
+                                                   th:text="#{${'etat.' + h.ancienEtat}}"></span></td>
+                <td data-titre="Nouvel état"><span th:if="${h.nouvelEtat}" class="etat" th:classappend="|etat-${h.nouvelEtat}|"
+                                                   th:text="#{${'etat.' + h.nouvelEtat}}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

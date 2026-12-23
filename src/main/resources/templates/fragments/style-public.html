@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Styles integres : les fichiers CSS exigent une session, ces pages non. -->
+    <style th:fragment="style">
+        * { box-sizing: border-box; }
+        body { display: flex; min-height: 100vh; margin: 0; background: #fff; color: #1a2e2d;
+               font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+        .presentation { display: flex; flex: 0 0 46%; flex-direction: column; justify-content: center;
+                        padding: 48px 7%; background: #0f4c4a; color: #fff; }
+        .presentation strong { font-size: 38px; font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+        .presentation p { max-width: 26em; margin: 14px 0 44px; color: #cfe0de; }
+        .parcours { display: flex; align-items: flex-end; gap: 12px; margin: 0; padding: 0; list-style: none; }
+        .parcours li { flex: 1; padding: 12px 14px; border-radius: 8px 8px 0 0; background: #f0ab1f;
+                       color: #2b1d00; font-size: 14px; font-weight: 600; line-height: 1.3; }
+        .parcours li:nth-child(1) { height: 84px; }
+        .parcours li:nth-child(2) { height: 132px; }
+        .parcours li:nth-child(3) { height: 180px; }
+        main { width: 100%; max-width: 420px; margin: auto; padding: 32px 24px; }
+        h1 { margin: 0 0 24px; font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input { width: 100%; height: 46px; padding: 0 14px; font: inherit; border: 1px solid #8fa5a2; border-radius: 8px; }
+        button, .bouton { display: inline-block; padding: 11px 24px; font: inherit; font-weight: 600; color: #fff;
+                          text-decoration: none; cursor: pointer; background: #0f4c4a; border: 0; border-radius: 8px; }
+        button { width: 100%; margin-top: 8px; }
+        button:hover, .bouton:hover { background: #0a3837; }
+        :focus-visible { outline: 3px solid #f0ab1f; outline-offset: 2px; }
+        [role=alert], [role=status] { padding: 11px 15px; border-radius: 8px; }
+        [role=alert] { color: #8c1d18; background: #fbe4e2; }
+        [role=status] { color: #0b5a45; background: #d3eee2; }
+        @media (max-width: 800px) {
+            body { flex-direction: column; }
+            .presentation { flex: none; padding: 28px 24px 0; }
+            .presentation strong { font-size: 26px; }
+            .presentation p { margin: 6px 0 20px; font-size: 15px; }
+            .parcours { gap: 6px; }
+            .parcours li { padding: 8px 10px; font-size: 12px; }
+            .parcours li:nth-child(1) { height: 48px; }
+            .parcours li:nth-child(2) { height: 60px; }
+            .parcours li:nth-child(3) { height: 72px; }
+            .presentation + main { margin-top: 0; }
+        }
+    </style>
+</head>
+</html>

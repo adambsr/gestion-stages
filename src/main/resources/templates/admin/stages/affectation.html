@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Encadrant du stage</title>
+</head>
+<body>
+<div layout:fragment="content" class="formulaire">
+    <div class="titre-page">
+        <h1 th:text="${stage.enseignantId == null} ? 'Affecter un encadrant' : 'Changer d\'encadrant'"></h1>
+    </div>
+    <form class="panel panel-default panel-body" th:object="${affectation}" method="post"
+          th:action="@{/admin/stages/{id}/affectation(id=${stage.id})}">
+        <p th:each="message : ${#fields.globalErrors()}" class="alert alert-danger" role="alert" th:text="${message}"></p>
+        <p class="principal coupable" th:text="${stage.sujet}"></p>
+        <p class="secondaire" th:text="|${stage.prenomEtudiant} ${stage.nomEtudiant}, ${stage.raisonSociale}|"></p>
+        <div class="form-group">
+            <label class="control-label" for="enseignantId">Encadrant</label>
+            <select class="form-control" th:field="*{enseignantId}" th:errorclass="invalide" required>
+                <option value="">Choisir un enseignant</option>
+                <option th:each="e : ${enseignants}" th:if="${e.actif}" th:value="${e.id}"
+                        th:text="|${e.prenom} ${e.nom} (${e.specialite})|"></option>
+            </select>
+            <span class="secondaire" th:if="${#lists.isEmpty(enseignants)}">Aucun enseignant enregistré.
+                <a th:href="@{/admin/enseignants/nouveau}">Ajouter un enseignant</a></span>
+            <span class="red" th:errors="*{enseignantId}"></span>
+        </div>
+        <div class="boutons">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-default" th:href="@{/admin/stages/{id}(id=${stage.id})}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Client["Niveau 1 : client"]
+        Navigateur["Navigateur<br/>affiche le HTML reçu"]
+    end
+    subgraph Serveur["Niveau 2 : Tomcat"]
+        Security["Spring Security<br/>session, rôle, CSRF"]
+        Controleurs["Contrôleurs MVC<br/>web.ssr"]
+        Thymeleaf["Thymeleaf<br/>layout et templates"]
+        Metier["Services métier<br/>StageMetierI"]
+        Jpa["Spring Data JPA"]
+    end
+    Db[("Niveau 3 : données<br/>MariaDB :3306")]
+    Navigateur -->|"1. Requête HTTP"| Security
+    Security -->|"2. Requête autorisée"| Controleurs
+    Controleurs -->|"3. Appel Java"| Metier
+    Metier --> Jpa
+    Jpa -->|"4. JDBC"| Db
+    Controleurs -->|"5. Modèle et nom de vue"| Thymeleaf
+    Thymeleaf -->|"6. Page HTML complète"| Navigateur

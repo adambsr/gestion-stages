@@ -2,13 +2,15 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Accès interdit — GestionStages</title>
+    <style th:replace="~{fragments/style-public :: style}"></style>
 </head>
 <body>
 <main>
     <h1>Accès interdit</h1>
     <p>Vous ne pouvez pas effectuer cette action.</p>
-    <a th:href="@{/}">Retour à l'accueil</a>
+    <a class="bouton" th:href="@{/}">Retour à l'accueil</a>
 </main>
 </body>
 </html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${mode == 'creation'} ? 'Nouveau stage' : 'Modifier un stage'">Stage</title>
+</head>
+<body>
+<div layout:fragment="content" class="formulaire">
+    <div class="titre-page">
+        <h1 th:text="${mode == 'creation'} ? 'Nouveau stage' : 'Modifier un stage'"></h1>
+    </div>
+    <form class="panel panel-default panel-body" th:object="${stage}" method="post"
+          th:action="${mode == 'creation'} ? @{/admin/stages} : @{/admin/stages/{id}/modifier(id=${id})}">
+        <p th:each="message : ${#fields.globalErrors()}" class="alert alert-danger" role="alert" th:text="${message}"></p>
+        <div class="champs">
+            <div class="form-group large">
+                <label class="control-label" for="sujet">Sujet</label>
+                <input class="form-control" type="text" th:field="*{sujet}" th:errorclass="invalide" minlength="3" maxlength="200" required>
+                <span class="red" th:errors="*{sujet}"></span>
+            </div>
+            <div class="form-group" th:if="${mode == 'creation' or actuel.etat.name() == 'PLANIFIE'}">
+                <label class="control-label" for="etudiantId">Étudiant</label>
+                <select class="form-control" th:field="*{etudiantId}" th:errorclass="invalide" required>
+                    <option value="">Choisir un étudiant</option>
+                    <option th:each="e : ${etudiants}" th:if="${e.actif}" th:value="${e.id}"
+                            th:text="|${e.prenom} ${e.nom} (${e.matricule})|"></option>
+                </select>
+                <span class="secondaire" th:if="${#lists.isEmpty(etudiants)}">Aucun étudiant enregistré.
+                    <a th:href="@{/admin/etudiants/nouveau}">Ajouter un étudiant</a></span>
+                <span class="red" th:errors="*{etudiantId}"></span>
+            </div>
+            <!-- stage demarre : l'etudiant ne change plus, son identifiant est conserve -->
+            <div class="form-group" th:unless="${mode == 'creation' or actuel.etat.name() == 'PLANIFIE'}">
+                <span class="control-label intitule">Étudiant</span>
+                <p class="lecture" th:text="|${actuel.prenomEtudiant} ${actuel.nomEtudiant} (${actuel.matriculeEtudiant})|"></p>
+                <input type="hidden" name="etudiantId" th:value="${actuel.etudiantId}">
+                <span class="secondaire">Le stage a démarré, l'étudiant ne peut plus changer.</span>
+                <span class="red" th:errors="*{etudiantId}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="entrepriseId">Entreprise</label>
+                <select class="form-control" th:field="*{entrepriseId}" th:errorclass="invalide" required>
+                    <option value="">Choisir une entreprise</option>
+                    <option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.raisonSociale}"></option>
+                </select>
+                <span class="secondaire" th:if="${#lists.isEmpty(entreprises)}">Aucune entreprise enregistrée.
+                    <a th:href="@{/admin/entreprises/nouveau}">Ajouter une entreprise</a></span>
+                <span class="red" th:errors="*{entrepriseId}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="dateDebut">Date de début</label>
+                <input class="form-control" type="date" th:field="*{dateDebut}" th:errorclass="invalide" required>
+                <span class="red" th:errors="*{dateDebut}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="dateFin">Date de fin</label>
+                <input class="form-control" type="date" th:field="*{dateFin}" th:errorclass="invalide" required>
+                <span class="red" th:errors="*{dateFin}"></span>
+            </div>
+        </div>
+        <div class="boutons">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-default" th:href="${mode == 'creation'} ? @{/admin/stages} : @{/admin/stages/{id}(id=${id})}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
