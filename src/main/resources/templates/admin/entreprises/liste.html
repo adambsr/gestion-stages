@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Liste des entreprises</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="titre-page">
+        <h1>Liste des entreprises</h1>
+        <span class="compteur" th:unless="${#lists.isEmpty(entreprises)}"
+              th:text="|${#lists.size(entreprises)} ${#lists.size(entreprises) == 1 ? 'entreprise' : 'entreprises'}|"></span>
+        <a class="btn btn-primary actions" th:href="@{/admin/entreprises/nouveau}">Ajouter une entreprise</a>
+    </div>
+    <p th:if="${#lists.isEmpty(entreprises)}" class="vide">Aucune entreprise enregistrée.</p>
+    <div th:unless="${#lists.isEmpty(entreprises)}" class="tableau">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Entreprise</th><th scope="col">E-mail</th><th scope="col">Téléphone</th>
+                <th scope="col">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${entreprises}">
+                <td data-titre="Entreprise"><div>
+                    <span class="principal" th:text="${e.raisonSociale}"></span>
+                    <span class="secondaire" th:if="${e.adresse}" th:text="${e.adresse}"></span>
+                </div></td>
+                <td data-titre="E-mail" class="coupable" th:text="${e.email} ?: 'Non renseigné'"></td>
+                <td data-titre="Téléphone" th:text="${e.telephone} ?: 'Non renseigné'"></td>
+                <td data-titre="Actions"><div class="boutons">
+                    <a class="btn btn-default btn-sm" th:href="@{/admin/entreprises/{id}/modifier(id=${e.id})}"
+                       th:attr="aria-label=|Modifier ${e.raisonSociale}|">Modifier</a>
+                    <form th:action="@{/admin/entreprises/{id}/supprimer(id=${e.id})}" method="post"
+                          onsubmit="return confirm('Confirmez-vous la suppression de cette entreprise ?')">
+                        <button class="btn btn-danger btn-sm" type="submit"
+                                th:attr="aria-label=|Supprimer ${e.raisonSociale}|">Supprimer</button>
+                    </form>
+                </div></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

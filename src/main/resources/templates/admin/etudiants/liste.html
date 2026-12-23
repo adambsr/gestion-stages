@@ -35,6 +35,11 @@
                 <td data-titre="Actions"><div class="boutons">
                     <a class="btn btn-default btn-sm" th:href="@{/admin/etudiants/{id}/modifier(id=${e.id})}"
                        th:attr="aria-label=|Modifier ${e.prenom} ${e.nom}|">Modifier</a>
+                    <form th:action="@{/admin/comptes/{id}/activation(id=${e.compteId}, origine='etudiants')}" method="post">
+                        <input type="hidden" name="actif" th:value="${!e.actif}">
+                        <button class="btn btn-default btn-sm" type="submit" th:text="${e.actif} ? 'Désactiver' : 'Activer'"
+                                th:attr="aria-label=|${e.actif ? 'Désactiver' : 'Activer'} le compte de ${e.prenom} ${e.nom}|"></button>
+                    </form>
                     <form th:action="@{/admin/etudiants/{id}/supprimer(id=${e.id})}" method="post"
                           onsubmit="return confirm('Confirmez-vous la suppression de cet étudiant ?')">
                         <button class="btn btn-danger btn-sm" type="submit"

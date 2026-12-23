@@ -9,7 +9,8 @@ import tn.iit.gestionstages.metier.dto.CompteVue;
  * Compte affiche par le layout. Limite aux controleurs d'administration :
  * la page de connexion est publique et n'a pas de compte courant.
  */
-@ControllerAdvice(assignableTypes = {StageController.class, EtudiantController.class})
+@ControllerAdvice(assignableTypes = {StageController.class, EtudiantController.class,
+        EnseignantController.class, EntrepriseController.class})
 public class CompteConnecteAdvice {
 
     private final StageMetierI metier;

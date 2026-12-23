@@ -1,6 +1,7 @@
 package tn.iit.gestionstages.web.ssr.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -16,8 +17,10 @@ import tn.iit.gestionstages.metier.exception.ValidationMetierException;
 @ControllerAdvice(basePackages = "tn.iit.gestionstages.web.ssr")
 public class GestionErreursSsr {
 
-    // Hors formulaire, une donnee invalide vient de l'adresse (identifiant nul ou negatif).
-    @ExceptionHandler({MethodArgumentTypeMismatchException.class, ValidationMetierException.class})
+    // Hors formulaire, une donnee invalide vient de l'adresse (identifiant nul ou negatif)
+    // ou d'un parametre absent ou illisible.
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class,
+            ValidationMetierException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public String requeteInvalide() {
         return "error/400";
