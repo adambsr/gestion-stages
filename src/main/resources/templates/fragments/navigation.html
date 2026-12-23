@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="navigation" class="entete">
+    <div class="container entete-contenu">
+        <a class="marque" th:href="@{/admin/stages}">
+            <span class="marque-signe" aria-hidden="true"><i></i><i></i><i></i></span>GestionStages</a>
+        <nav aria-label="Navigation principale">
+            <ul class="rubriques">
+                <li th:classappend="${rubrique == 'stages'} ? 'active'"><a th:href="@{/admin/stages}">Stages</a></li>
+                <li th:classappend="${rubrique == 'etudiants'} ? 'active'"><a th:href="@{/admin/etudiants}">Étudiants</a></li>
+                <li th:classappend="${rubrique == 'enseignants'} ? 'active'"><a th:href="@{/admin/enseignants}">Enseignants</a></li>
+                <li th:classappend="${rubrique == 'entreprises'} ? 'active'"><a th:href="@{/admin/entreprises}">Entreprises</a></li>
+                <li th:classappend="${rubrique == 'statistiques'} ? 'active'"><a th:href="@{/admin/statistiques}">Statistiques</a></li>
+            </ul>
+        </nav>
+        <form class="compte" th:action="@{/logout}" method="post">
+            <span th:if="${compteConnecte}" th:text="${compteConnecte.email}">admin@example.test</span>
+            <button class="btn btn-sm" type="submit">Se déconnecter</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>

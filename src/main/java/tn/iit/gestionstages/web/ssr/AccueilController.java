@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import tn.iit.gestionstages.metier.StageMetierI;
 import tn.iit.gestionstages.security.RoleAuthenticationSuccessHandler;
 
-/** Navigation d'authentification minimale, presentation a reprendre par Afra. */
+/** Page de connexion et redirections d'accueil. */
 @Controller
 public class AccueilController {
 

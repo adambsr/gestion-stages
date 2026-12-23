@@ -1,0 +1,120 @@
+/* Theme des pages d'administration. Charge apres Bootstrap, qu'il complete. */
+:root {
+    --pin: #0f4c4a;        /* en-tete et actions principales */
+    --pin-fonce: #0a3837;
+    --safran: #f0ab1f;     /* avancement et rubrique active */
+    --fond: #edf2f1;
+    --trait: #d3dedc;
+    --texte: #1a2e2d;
+    --discret: #566b69;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--fond);
+    color: var(--texte);
+    font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+main.container { flex: 1 0 auto; padding-top: 36px; padding-bottom: 56px; }
+a { color: #0b6b67; }
+a:hover { color: var(--pin-fonce); }
+:focus-visible { outline: 3px solid var(--safran) !important; outline-offset: 2px; }
+.spacer { margin-top: 20px; }
+.red { color: #b3261e; }
+
+/* En-tete */
+.entete { background: var(--pin); color: #fff; }
+.entete-contenu { display: flex; align-items: center; gap: 36px; min-height: 68px; }
+.entete-contenu::before, .entete-contenu::after { content: none; }
+.marque { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 19px; font-weight: 600; }
+.marque:hover, .marque:focus { color: #fff; text-decoration: none; }
+.marque-signe { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+.marque-signe i { width: 5px; border-radius: 2px; background: var(--safran); }
+.marque-signe i:nth-child(1) { height: 8px; }
+.marque-signe i:nth-child(2) { height: 14px; }
+.marque-signe i:nth-child(3) { height: 20px; }
+.rubriques { display: flex; align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.entete nav { align-self: stretch; display: flex; }
+.rubriques a {
+    display: flex; align-items: center; height: 100%; padding: 0 15px;
+    color: #cfe0de; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+}
+.rubriques a:hover { color: #fff; text-decoration: none; background: rgba(255, 255, 255, .07); }
+.rubriques .active a { color: #fff; font-weight: 600; border-bottom-color: var(--safran); }
+.compte { display: flex; align-items: center; gap: 14px; margin: 0 0 0 auto; color: #cfe0de; font-size: 14px; }
+.compte .btn { color: #fff; background: transparent; border-color: rgba(255, 255, 255, .45); }
+.compte .btn:hover { color: var(--pin); background: #fff; border-color: #fff; }
+
+/* Titre de page, avec les actions a droite */
+.titre-page { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 22px; }
+.titre-page h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+.titre-page .compteur { color: var(--discret); }
+.titre-page .actions { margin-left: auto; }
+
+/* Boutons et formulaires */
+.btn {
+    padding: 9px 18px; border-radius: 8px; font-size: 15px; font-weight: 600;
+    transition: background-color .12s, border-color .12s, color .12s;
+}
+.btn-sm { padding: 6px 13px; font-size: 14px; }
+.btn-primary, .btn-primary:focus { background: var(--pin); border-color: var(--pin); }
+.btn-primary:hover, .btn-primary:active, .btn-primary:active:hover { background: var(--pin-fonce); border-color: var(--pin-fonce); }
+.btn-default { color: var(--pin); background: #fff; border-color: #a9bfbc; }
+.btn-default:hover, .btn-default:focus { color: var(--pin-fonce); background: #e3eceb; border-color: var(--pin); }
+.btn-danger { color: #b3261e; background: #fff; border-color: #dba6a2; }
+.btn-danger:hover, .btn-danger:focus { color: #fff; background: #b3261e; border-color: #b3261e; }
+.form-control { height: 42px; border-color: #8fa5a2; border-radius: 8px; box-shadow: none; font-size: 15px; }
+.form-control:focus { border-color: var(--pin); box-shadow: none; }
+.panel { border-color: var(--trait); border-radius: 12px; box-shadow: none; }
+.panel-default > .panel-heading { color: var(--texte); background: #fff; border-color: var(--trait); font-weight: 600; }
+
+/* Tableaux */
+.tableau { overflow-x: auto; background: #fff; border: 1px solid var(--trait); border-radius: 12px; }
+.tableau .table { margin: 0; }
+.tableau .table > thead > tr > th {
+    padding: 13px 16px; border-bottom: 1px solid var(--trait); color: var(--discret);
+    font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.tableau .table > tbody > tr > td { padding: 15px 16px; border-top: 1px solid #e6edec; vertical-align: middle; }
+.tableau .table > tbody > tr:first-child > td { border-top: 0; }
+.tableau .table > tbody > tr:hover { background: #f6f9f8; }
+.principal { font-weight: 600; }
+.secondaire { display: block; color: var(--discret); font-size: 13px; }
+.dates { white-space: nowrap; }
+
+/* Etat du stage */
+.etat { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.etat-PLANIFIE { color: #3d4f63; background: #e2e8ef; }
+.etat-EN_COURS { color: #6b4700; background: #fdebc2; }
+.etat-TERMINE { color: #0b5a45; background: #d3eee2; }
+
+/* Les trois etapes du stage, une barre par etape */
+.etapes { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.etapes i { width: 24px; height: 8px; border-radius: 3px; background: #d5dfdd; }
+.etapes i.validee { background: var(--safran); }
+.etapes span { margin-left: 8px; color: var(--discret); font-size: 14px; }
+
+.alert { border: 0; border-radius: 8px; }
+.vide { padding: 44px 20px; text-align: center; color: var(--discret); background: #fff; border: 1px dashed #a9bfbc; border-radius: 12px; }
+.pied { flex-shrink: 0; padding: 18px 0; border-top: 1px solid var(--trait); color: var(--discret); }
+
+@media (max-width: 1199px) {
+    .entete-contenu { flex-wrap: wrap; gap: 0 16px; padding-top: 12px; }
+    .entete nav { order: 3; width: 100%; overflow-x: auto; }
+    .rubriques a { height: 48px; white-space: nowrap; }
+}
+@media (max-width: 991px) {
+    /* chaque ligne devient une fiche, l'intitule vient de data-titre */
+    .tableau .table, .tableau tbody, .tableau tr, .tableau td { display: block; }
+    .tableau thead { display: none; }
+    .tableau .table > tbody > tr { padding: 14px 16px; border-top: 1px solid var(--trait); }
+    .tableau .table > tbody > tr:first-child { border-top: 0; }
+    .tableau .table > tbody > tr > td { display: flex; gap: 12px; padding: 4px 0; border: 0; }
+    .tableau td::before { content: attr(data-titre); flex: 0 0 90px; color: var(--discret); font-weight: 400; }
+}
+@media (max-width: 767px) {
+    .compte span { display: none; }
+    main.container { width: 100%; padding-top: 24px; }
+}
