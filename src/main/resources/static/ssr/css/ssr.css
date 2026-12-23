@@ -70,6 +70,15 @@ a:hover { color: var(--pin-fonce); }
 .panel { border-color: var(--trait); border-radius: 12px; box-shadow: none; }
 .panel-default > .panel-heading { color: var(--texte); background: #fff; border-color: var(--trait); font-weight: 600; }
 
+.formulaire { max-width: 760px; margin: 0 auto; }
+.formulaire .panel { padding: 28px; }
+.champs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+.champs .large { grid-column: 1 / -1; }
+.form-control.invalide { border-color: #b3261e; }
+.boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.boutons form { margin: 0; }
+.formulaire .boutons { margin-top: 14px; }
+
 /* Tableaux */
 .tableau { overflow-x: auto; background: #fff; border: 1px solid var(--trait); border-radius: 12px; }
 .tableau .table { margin: 0; }
@@ -83,12 +92,16 @@ a:hover { color: var(--pin-fonce); }
 .principal { font-weight: 600; }
 .secondaire { display: block; color: var(--discret); font-size: 13px; }
 .dates { white-space: nowrap; }
+.coupable { overflow-wrap: anywhere; }
 
 /* Etat du stage */
 .etat { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .etat-PLANIFIE { color: #3d4f63; background: #e2e8ef; }
 .etat-EN_COURS { color: #6b4700; background: #fdebc2; }
 .etat-TERMINE { color: #0b5a45; background: #d3eee2; }
+
+.compte-actif { color: #0b5a45; background: #d3eee2; }
+.compte-inactif { color: #4a5a58; background: #e2e8e7; }
 
 /* Les trois etapes du stage, une barre par etape */
 .etapes { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -117,4 +130,6 @@ a:hover { color: var(--pin-fonce); }
 @media (max-width: 767px) {
     .compte span { display: none; }
     main.container { width: 100%; padding-top: 24px; }
+    .champs { grid-template-columns: 1fr; }
+    .formulaire .panel { padding: 20px 16px; }
 }

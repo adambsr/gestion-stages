@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${mode == 'creation'} ? 'Nouvel étudiant' : 'Modifier un étudiant'">Étudiant</title>
+</head>
+<body>
+<div layout:fragment="content" class="formulaire">
+    <div class="titre-page">
+        <h1 th:text="${mode == 'creation'} ? 'Nouvel étudiant' : 'Modifier un étudiant'"></h1>
+    </div>
+    <form class="panel panel-default panel-body" th:object="${etudiant}" method="post"
+          th:action="${mode == 'creation'} ? @{/admin/etudiants} : @{/admin/etudiants/{id}/modifier(id=${id})}">
+        <p th:each="message : ${#fields.globalErrors()}" class="alert alert-danger" role="alert" th:text="${message}"></p>
+        <div class="champs">
+            <div class="form-group">
+                <label class="control-label" for="prenom">Prénom</label>
+                <input class="form-control" type="text" th:field="*{prenom}" th:errorclass="invalide" maxlength="80" required>
+                <span class="red" th:errors="*{prenom}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="nom">Nom</label>
+                <input class="form-control" type="text" th:field="*{nom}" th:errorclass="invalide" maxlength="80" required>
+                <span class="red" th:errors="*{nom}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="matricule">Matricule</label>
+                <input class="form-control" type="text" th:field="*{matricule}" th:errorclass="invalide" maxlength="30" required>
+                <span class="red" th:errors="*{matricule}"></span>
+            </div>
+            <div class="form-group">
+                <label class="control-label" for="classe">Classe</label>
+                <input class="form-control" type="text" th:field="*{classe}" th:errorclass="invalide" maxlength="50" required>
+                <span class="red" th:errors="*{classe}"></span>
+            </div>
+            <div class="form-group large">
+                <label class="control-label" for="email">E-mail</label>
+                <input class="form-control" type="email" th:field="*{email}" th:errorclass="invalide" maxlength="150" required>
+                <span class="red" th:errors="*{email}"></span>
+            </div>
+            <th:block th:if="${mode == 'creation'}">
+                <div class="form-group">
+                    <label class="control-label" for="motDePasseInitial">Mot de passe initial</label>
+                    <input class="form-control" type="password" th:field="*{motDePasseInitial}" th:errorclass="invalide"
+                           autocomplete="new-password" aria-describedby="aideMotDePasse" required>
+                    <span id="aideMotDePasse" class="secondaire">8 caractères minimum</span>
+                    <span class="red" th:errors="*{motDePasseInitial}"></span>
+                </div>
+                <div class="form-group">
+                    <label class="control-label" for="confirmationMotDePasse">Confirmer le mot de passe</label>
+                    <input class="form-control" type="password" th:field="*{confirmationMotDePasse}" th:errorclass="invalide"
+                           autocomplete="new-password" required>
+                    <span class="red" th:errors="*{confirmationMotDePasse}"></span>
+                </div>
+            </th:block>
+        </div>
+        <div class="boutons">
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+            <a class="btn btn-default" th:href="@{/admin/etudiants}">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

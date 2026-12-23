@@ -13,54 +13,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.context.TestSecurityContextHolder;
-import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tn.iit.gestionstages.metier.enums.Role;
-import tn.iit.gestionstages.support.MetierTestSupport;
 
 /** Connexion reelle, layout, liste des stages et pages d'erreur, sur H2. */
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:navigation;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000")
-@AutoConfigureMockMvc
-class NavigationSsrTest extends MetierTestSupport {
-
-    @Autowired MockMvc mvc;
-
-    @BeforeEach
-    void preparerHttp() {
-        deconnecter();
-    }
-
-    private void deconnecter() {
-        TestSecurityContextHolder.clearContext();
-        SecurityContextHolder.clearContext();
-    }
-
-    private MockHttpSession login(String email) throws Exception {
-        deconnecter();
-        MvcResult page = mvc.perform(get("/login")).andExpect(status().isOk()).andReturn();
-        MvcResult resultat = mvc.perform(post("/login")
-                        .session((MockHttpSession) page.getRequest().getSession(false))
-                        .param("username", email).param("password", MOT_DE_PASSE).param("_csrf", jeton(page)))
-                .andExpect(status().isFound()).andReturn();
-        assertThat(resultat.getResponse().getRedirectedUrl()).isNotEqualTo("/login?error");
-        return (MockHttpSession) resultat.getRequest().getSession(false);
-    }
-
-    private String jeton(MvcResult page) {
-        return ((CsrfToken) page.getRequest().getAttribute(CsrfToken.class.getName())).getToken();
-    }
+class NavigationSsrTest extends SsrTestSupport {
 
     @Test
     void laConnexionResteAutonomeEtSansCompte() throws Exception {
