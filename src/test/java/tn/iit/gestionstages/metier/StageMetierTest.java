@@ -208,6 +208,60 @@ class StageMetierTest extends MetierTestSupport {
         assertThatThrownBy(() -> metier.definirActivationCompte(adminId, false)).isInstanceOf(ConflitMetierException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"e2@example.test", "nouveau@example.test"})
+    void modifierEtudiantSignaleUnMatriculeDejaUtilise(String email) {
+        EtudiantVue premier = ajouterEtudiant("e1");
+        EtudiantVue second = ajouterEtudiant("e2");
+        assertThatThrownBy(() -> metier.modifierEtudiant(second.id(), new EtudiantDonnees(
+                " " + premier.matricule() + " ", "Autre", "Prenom", email, "GL4")))
+                .isInstanceOf(ConflitMetierException.class)
+                .hasMessage("Ce matricule est déjà utilisé.");
+        assertThat(metier.consulterEtudiant(premier.id())).isEqualTo(premier);
+        assertThat(metier.consulterEtudiant(second.id())).isEqualTo(second);
+    }
+
+    @Test
+    void modifierEtudiantValideLesChampsAvantLeDoublonEtAccepteSonPropreMatricule() {
+        EtudiantVue premier = ajouterEtudiant("e1");
+        EtudiantVue second = ajouterEtudiant("e2");
+        assertThatThrownBy(() -> metier.modifierEtudiant(second.id(), new EtudiantDonnees(
+                premier.matricule(), "", "Prenom", second.email(), "GL4")))
+                .isInstanceOf(ValidationMetierException.class);
+        EtudiantVue modifie = metier.modifierEtudiant(second.id(), new EtudiantDonnees(
+                second.matricule(), "Autre", "Prenom", second.email(), "GL4"));
+        assertThat(modifie.matricule()).isEqualTo(second.matricule());
+        assertThat(modifie.nom()).isEqualTo("Autre");
+    }
+
+    @Test
+    void modificationsSignalentUnEmailDejaUtilise() {
+        EtudiantVue etudiant = ajouterEtudiant("e1");
+        EnseignantVue enseignant = ajouterEnseignant("p1");
+        assertThatThrownBy(() -> metier.modifierEtudiant(etudiant.id(), new EtudiantDonnees(
+                "AUTRE", "Autre", "Prenom", " P1@EXAMPLE.TEST ", "GL4")))
+                .isInstanceOf(ConflitMetierException.class)
+                .hasMessage("Cet e-mail est déjà utilisé.");
+        assertThatThrownBy(() -> metier.modifierEnseignant(enseignant.id(), new EnseignantDonnees(
+                "Autre", "Prenom", etudiant.email(), "Reseaux")))
+                .isInstanceOf(ConflitMetierException.class)
+                .hasMessage("Cet e-mail est déjà utilisé.");
+        assertThat(metier.consulterEtudiant(etudiant.id())).isEqualTo(etudiant);
+        assertThat(metier.consulterEnseignant(enseignant.id())).isEqualTo(enseignant);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {" ", "invalide"})
+    void modificationsRefusentUnEmailInvalide(String email) {
+        EtudiantVue etudiant = ajouterEtudiant("e1");
+        EnseignantVue enseignant = ajouterEnseignant("p1");
+        assertThatThrownBy(() -> metier.modifierEtudiant(etudiant.id(), new EtudiantDonnees(
+                etudiant.matricule(), "Nom", "Prenom", email, "GL3")))
+                .isInstanceOf(ValidationMetierException.class);
+        assertThatThrownBy(() -> metier.modifierEnseignant(enseignant.id(), new EnseignantDonnees(
+                "Nom", "Prenom", email, "GL"))).isInstanceOf(ValidationMetierException.class);
+    }
+
     @Test
     void planificationAffectationEtDemarrageRespectentLeContrat() {
         EtudiantVue e = ajouterEtudiant("stage");
