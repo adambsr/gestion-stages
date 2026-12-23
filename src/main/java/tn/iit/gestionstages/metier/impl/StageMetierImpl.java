@@ -129,7 +129,7 @@ public class StageMetierImpl implements StageMetierI {
             etudiant.setCompte(compte);
             remplir(etudiant, donnees);
             valider(etudiant);
-            matriculeDisponible(etudiant.getMatricule(), null);
+            conflit(matriculeDisponible(etudiant.getMatricule(), null), "Ce matricule est déjà utilisé.");
             comptes.save(compte);
             return mapper.versVue(etudiants.save(etudiant));
         });
@@ -142,10 +142,12 @@ public class StageMetierImpl implements StageMetierI {
         donnees(donnees);
         return ecrire(() -> {
             Etudiant etudiant = verrouillerEtudiant(id);
+            // Lecture avant remplir : une requete JPA ecrirait sinon le doublon en base avant le controle.
+            boolean matriculeDisponible = matriculeDisponible(texte(donnees.matricule()), id);
             remplir(etudiant, donnees);
             valider(etudiant);
+            conflit(matriculeDisponible, "Ce matricule est déjà utilisé.");
             modifierEmail(etudiant.getCompte(), donnees.email());
-            matriculeDisponible(etudiant.getMatricule(), id);
             return mapper.versVue(etudiant);
         });
     }
@@ -844,15 +846,17 @@ public class StageMetierImpl implements StageMetierI {
     }
 
     private void modifierEmail(Compte compte, String email) {
-        compte.setEmail(email(email));
+        String nouvelEmail = email(email);
+        // Lecture avant setEmail, pour la meme raison que le matricule.
+        boolean emailDisponible = !comptes.existsByEmailIgnoreCaseAndIdNot(nouvelEmail, compte.getId());
+        compte.setEmail(nouvelEmail);
         valider(compte);
-        conflit(!comptes.existsByEmailIgnoreCaseAndIdNot(compte.getEmail(), compte.getId()),
-                "Cet e-mail est déjà utilisé.");
+        conflit(emailDisponible, "Cet e-mail est déjà utilisé.");
     }
 
-    private void matriculeDisponible(String matricule, Long id) {
-        conflit(id == null ? !etudiants.existsByMatricule(matricule)
-                : !etudiants.existsByMatriculeAndIdNot(matricule, id), "Ce matricule est déjà utilisé.");
+    private boolean matriculeDisponible(String matricule, Long id) {
+        return id == null ? !etudiants.existsByMatricule(matricule)
+                : !etudiants.existsByMatriculeAndIdNot(matricule, id);
     }
 
     private void compteProfil(Compte compte, Role attendu) {
