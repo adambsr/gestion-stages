@@ -1,6 +1,7 @@
 package tn.iit.gestionstages.web.rest;
 
 import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -20,7 +21,7 @@ public class SessionController {
         this.metier = metier;
     }
 
-    @GetMapping("/api/session")
+    @GetMapping(value = "/api/session", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'ENSEIGNANT', 'ETUDIANT')")
     public ResponseEntity<SessionResponse> session(CsrfToken csrf) {
         CompteVue compte = metier.consulterMonCompte();
