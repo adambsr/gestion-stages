@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.security;
+package tn.iit.gestionstages.web.ssr.auth;
 
 import java.io.IOException;
 import java.util.Arrays;

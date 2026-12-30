@@ -20,7 +20,7 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import tn.iit.gestionstages.repository.CompteRepository;
-import tn.iit.gestionstages.security.GestionErreursSecurite;
+import tn.iit.gestionstages.web.GestionErreursSecurite;
 import tn.iit.gestionstages.web.rest.dto.response.ErreurRestResponse;
 
 @Configuration

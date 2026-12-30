@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.security;
+package tn.iit.gestionstages.web;
 
 import java.io.IOException;
 import java.util.Map;

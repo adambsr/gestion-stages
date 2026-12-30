@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.security;
+package tn.iit.gestionstages.web.ssr.auth;
 
 import java.io.IOException;
 import java.util.Set;
@@ -16,16 +16,18 @@ import org.springframework.security.web.authentication.logout.CookieClearingLogo
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tn.iit.gestionstages.repository.CompteRepository;
+import tn.iit.gestionstages.security.ComptePrincipal;
+import tn.iit.gestionstages.web.GestionErreursSecurite;
 
 /** Enregistre uniquement dans SecurityFilterChain, jamais comme filtre servlet autonome. */
-public class CompteActifFilter extends OncePerRequestFilter {
+class CompteActifFilter extends OncePerRequestFilter {
 
     private final CompteRepository comptes;
     private final GestionErreursSecurite erreurs;
     private final SecurityContextLogoutHandler deconnexion = new SecurityContextLogoutHandler();
     private final CookieClearingLogoutHandler cookies = new CookieClearingLogoutHandler("JSESSIONID");
 
-    public CompteActifFilter(CompteRepository comptes, GestionErreursSecurite erreurs) {
+    CompteActifFilter(CompteRepository comptes, GestionErreursSecurite erreurs) {
         this.comptes = comptes;
         this.erreurs = erreurs;
     }

@@ -48,6 +48,7 @@ import tn.iit.gestionstages.metier.enums.Role;
 import tn.iit.gestionstages.metier.exception.AccesInterditException;
 import tn.iit.gestionstages.support.MetierTestSupport;
 import tn.iit.gestionstages.web.ssr.AccueilController;
+import tn.iit.gestionstages.web.ssr.auth.RoleAuthenticationSuccessHandler;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -198,7 +199,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
         if (autorise) {
             resultat.andExpect(status().isOk());
             if (chemin.equals("/csr/enseignant.html") || chemin.equals("/csr/etudiant.html")) {
-                // Les deux pages statiques conservent les URL exactes protegees par SecurityConfig.
+                // Les deux pages statiques conservent les URL exactes protegees par la chaine de session V1.
                 resultat.andExpect(content().bytes(new ClassPathResource("sondes-security" + chemin)
                         .getContentAsByteArray()));
             } else {
