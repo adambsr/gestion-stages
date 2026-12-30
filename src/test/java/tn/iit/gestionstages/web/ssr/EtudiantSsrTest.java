@@ -221,6 +221,6 @@ class EtudiantSsrTest extends SsrTestSupport {
     @ValueSource(strings = {"", "/nouveau"})
     void unEtudiantNAccedePasALAdministration(String suite) throws Exception {
         etudiant("un");
-        mvc.perform(get(LISTE + suite).session(login("un@example.test"))).andExpect(status().isForbidden());
+        mvc.perform(get(LISTE + suite).session(sessionSansDroit("un@example.test"))).andExpect(status().isForbidden());
     }
 }

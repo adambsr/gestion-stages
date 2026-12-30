@@ -1,6 +1,7 @@
 package tn.iit.gestionstages.web.rest.exception;
 
 import java.util.Map;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import tn.iit.gestionstages.web.rest.dto.response.ErreurRestResponse;
@@ -31,6 +32,6 @@ enum ErreurRest {
     }
 
     ResponseEntity<ErreurRestResponse> reponse(String detail, Map<String, String> champs) {
-        return ResponseEntity.status(statut).body(corps(detail, champs));
+        return ResponseEntity.status(statut).cacheControl(CacheControl.noStore()).body(corps(detail, champs));
     }
 }

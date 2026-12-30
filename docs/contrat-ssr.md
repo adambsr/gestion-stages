@@ -10,13 +10,13 @@ Les contrôleurs `@Controller` résident dans `tn.iit.gestionstages.web.ssr`, le
 |---|---|
 | GET `/login` | Public, `AccueilController` retourne `login`. Lire `param.error` et `param.logout` pour les messages. |
 | POST `/login` | Formulaire URL-encodé, `username` contient l'e-mail, `password` et `_csrf`. Spring Security authentifie. Échec générique vers `/login?error`. |
-| GET `/` | Authentifié. Utiliser `consulterMonCompte()` pour la redirection par rôle, mêmes destinations qu'après connexion. |
+| GET `/` | Authentifié. Rediriger l’administrateur vers `/admin/stages`. |
 | GET `/admin` | ADMIN, redirection vers `/admin/stages`. |
 | GET `/csr/enseignant.html` | ENSEIGNANT, page statique de Khaled. |
 | GET `/csr/etudiant.html` | ETUDIANT, page statique de Khaled. |
 | POST `/logout` | Formulaire avec `_csrf`, invalidation de session par Spring Security, redirection vers `/login?logout`. |
 
-Les destinations après connexion sont `/admin/stages`, `/csr/enseignant.html` et `/csr/etudiant.html` respectivement pour ADMIN, ENSEIGNANT et ETUDIANT. Toutes les routes `/admin/**` exigent ADMIN. Un visiteur anonyme d'une page protégée est redirigé vers `/login`. L'API suit ses propres règles JSON.
+Sur la branche locale de parité, le formulaire SSR accepte uniquement ADMIN et redirige vers `/admin/stages`. La [connexion CSR](khaled/contrat-parite-ssr-csr.md) utilise son propre formulaire et son propre JWT. Toutes les routes `/admin/**` exigent ADMIN. Un visiteur anonyme d'une page protégée est redirigé vers `/login`. L'API suit ses propres règles JSON.
 
 ## Pages et formulaires
 

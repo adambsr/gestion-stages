@@ -12,16 +12,15 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tn.iit.gestionstages.repository.CompteRepository;
-import tn.iit.gestionstages.security.ComptePrincipal;
+import tn.iit.gestionstages.security.CompteUserDetailsService;
 
 class FiltreJwtCsr extends OncePerRequestFilter {
     private static final String COOKIE = "GESTION_STAGES_CSR";
     private static final String JETON = FiltreJwtCsr.class.getName() + ".JWT";
     private final JetonsCsr jetons;
-    private final CompteRepository comptes;
+    private final CompteUserDetailsService comptes;
 
-    FiltreJwtCsr(JetonsCsr jetons, CompteRepository comptes) {
+    FiltreJwtCsr(JetonsCsr jetons, CompteUserDetailsService comptes) {
         this.jetons = jetons;
         this.comptes = comptes;
     }
@@ -50,11 +49,10 @@ class FiltreJwtCsr extends OncePerRequestFilter {
     }
 
     private void authentifier(HttpServletRequest requete, JetonsCsr.Contenu jeton) {
-        comptes.findById(Long.valueOf(jeton.sub()))
-                .filter(compte -> compte.isActif() && compte.getRole() == jeton.role())
-                .ifPresent(compte -> {
-                    ComptePrincipal principal = new ComptePrincipal(compte);
-                    principal.eraseCredentials();
+        comptes.chargerActif(jeton.compteId())
+                .filter(compte -> compte.getAuthorities().stream()
+                        .anyMatch(autorite -> autorite.getAuthority().equals("ROLE_" + jeton.role().name())))
+                .ifPresent(principal -> {
                     var contexte = SecurityContextHolder.createEmptyContext();
                     contexte.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
                             principal, null, principal.getAuthorities()));

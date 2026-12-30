@@ -62,7 +62,7 @@ class CompteSsrTest extends SsrTestSupport {
 
     @Test
     void unCompteDesactivePerdSonAcces() throws Exception {
-        MockHttpSession session = login("un@example.test");
+        MockHttpSession session = sessionSansDroit("un@example.test");
         mvc.perform(activation(etudiant.compteId(), "").param("actif", "false"))
                 .andExpect(redirectedUrl("/admin"));
         deconnecter();
@@ -128,7 +128,7 @@ class CompteSsrTest extends SsrTestSupport {
         mvc.perform(activation("0", "").param("actif", "false")).andExpect(status().isBadRequest());
         String url = "/admin/comptes/" + etudiant.compteId() + "/activation";
         mvc.perform(post(url).session(admin).param("actif", "false")).andExpect(status().isForbidden());
-        MockHttpSession session = login("un@example.test");
+        MockHttpSession session = sessionSansDroit("un@example.test");
         String jeton = jeton(mvc.perform(get("/login").session(session)).andReturn());
         mvc.perform(post(url).session(session).param("_csrf", jeton).param("actif", "false"))
                 .andExpect(status().isForbidden());

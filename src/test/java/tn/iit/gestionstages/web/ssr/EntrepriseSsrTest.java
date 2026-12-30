@@ -150,6 +150,6 @@ class EntrepriseSsrTest extends SsrTestSupport {
     void unEnseignantNAccedePasALAdministration(String suite) throws Exception {
         connecter(adminId);
         ajouterEnseignant("un");
-        mvc.perform(get(LISTE + suite).session(login("un@example.test"))).andExpect(status().isForbidden());
+        mvc.perform(get(LISTE + suite).session(sessionSansDroit("un@example.test"))).andExpect(status().isForbidden());
     }
 }

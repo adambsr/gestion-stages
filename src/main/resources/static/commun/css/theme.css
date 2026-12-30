@@ -1,4 +1,4 @@
-/* Theme des pages d'administration. Charge apres Bootstrap, qu'il complete. */
+/* Theme de GestionStages. Charge apres Bootstrap, qu'il complete. */
 :root {
     --pin: #0f4c4a;        /* en-tete et actions principales */
     --pin-fonce: #0a3837;

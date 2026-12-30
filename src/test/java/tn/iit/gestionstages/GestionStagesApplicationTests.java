@@ -44,7 +44,7 @@ class GestionStagesApplicationTests {
                 .extracting(type -> type.getName())
                 .containsExactlyInAnyOrder("Compte", "Etudiant", "Enseignant", "Entreprise",
                         "Stage", "EtapeProgression", "DeclarationAvancement", "ReunionSuivi",
-                        "Observation", "Livrable", "HistoriqueStage");
+                        "Observation", "Livrable", "HistoriqueStage", "RevocationCsr");
         assertThat(context.getBeansOfType(org.springframework.data.jpa.repository.JpaRepository.class))
                 .hasSize(11);
         assertThat(context.getBeansOfType(StageMetierI.class)).hasSize(1);

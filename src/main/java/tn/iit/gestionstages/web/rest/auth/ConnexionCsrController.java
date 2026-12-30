@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -29,7 +28,6 @@ import tn.iit.gestionstages.security.ComptePrincipal;
 import tn.iit.gestionstages.web.rest.dto.response.ErreurRestResponse;
 
 @RestController
-@Profile("csr-jwt-local")
 class ConnexionCsrController {
     private final DaoAuthenticationProvider authentification;
     private final JetonsCsr jetons;
@@ -41,13 +39,13 @@ class ConnexionCsrController {
         this.csrf = csrf;
     }
 
-    @GetMapping(value = ConfigurationCsrLocale.CSRF_API, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ConfigurationJwtCsr.CSRF_API, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<JetonCsrfResponse> csrf(CsrfToken token) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(new JetonCsrfResponse(token.getHeaderName(), token.getToken()));
     }
 
-    @PostMapping(value = ConfigurationCsrLocale.LOGIN_API,
+    @PostMapping(value = ConfigurationJwtCsr.LOGIN_API,
             consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ConnexionResponse> login(@Valid @RequestBody ConnexionRequest donnees,
             HttpServletRequest requete, HttpServletResponse reponse) {
@@ -58,7 +56,7 @@ class ConnexionCsrController {
                 UsernamePasswordAuthenticationToken.unauthenticated(donnees.email(), donnees.motDePasse()));
         ComptePrincipal compte = (ComptePrincipal) identite.getPrincipal();
         Role role = identite.getAuthorities().stream().map(autorite -> autorite.getAuthority())
-                .filter(autorite -> autorite.equals("ROLE_ENSEIGNANT") || autorite.equals("ROLE_ETUDIANT"))
+                .filter(autorite -> autorite.startsWith("ROLE_"))
                 .map(autorite -> Role.valueOf(autorite.substring("ROLE_".length())))
                 .findFirst().orElseThrow(() -> new BadCredentialsException("Identifiants invalides."));
         compte.eraseCredentials();
@@ -71,7 +69,7 @@ class ConnexionCsrController {
                 .body(new ConnexionResponse(role));
     }
 
-    @PostMapping(ConfigurationCsrLocale.LOGOUT_API)
+    @PostMapping(ConfigurationJwtCsr.LOGOUT_API)
     ResponseEntity<Void> logout(HttpServletRequest requete, HttpServletResponse reponse) {
         jetons.revoquer(FiltreJwtCsr.jetonCourant(requete));
         csrf.saveToken(null, requete, reponse);
@@ -86,7 +84,11 @@ class ConnexionCsrController {
     }
 
     record ConnexionRequest(@NotBlank @Email @Size(max = 150) String email,
-                           @NotBlank @Size(max = 72) String motDePasse) {}
+                           @NotBlank @Size(max = 72) String motDePasse) {
+        ConnexionRequest {
+            if (email != null) email = email.strip();
+        }
+    }
 
     record ConnexionResponse(Role role) {}
 

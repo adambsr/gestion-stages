@@ -22,7 +22,7 @@ public class SessionController {
     }
 
     @GetMapping(value = "/api/session", produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN', 'ENSEIGNANT', 'ETUDIANT')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SessionResponse> session(CsrfToken csrf) {
         CompteVue compte = metier.consulterMonCompte();
         SessionResponse reponse = new SessionResponse(compte.id(), compte.email(), compte.role(),

@@ -29,8 +29,7 @@ class NavigationSsrTest extends SsrTestSupport {
         mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(view().name("login"))
                 .andExpect(model().attributeDoesNotExist("compteConnecte"))
                 .andExpect(content().string(containsString("name=\"_csrf\"")))
-                .andExpect(content().string(containsString("<style>")))
-                .andExpect(content().string(not(containsString("rel=\"stylesheet\""))));
+                .andExpect(content().string(containsString("href=\"/commun/css/public.css\"")));
     }
 
     @Test
@@ -70,7 +69,7 @@ class NavigationSsrTest extends SsrTestSupport {
     @EnumSource(value = Role.class, names = {"ENSEIGNANT", "ETUDIANT"})
     void lesAutresRolesSontRefuses(Role role) throws Exception {
         compteFixture(role, "autre@example.test");
-        mvc.perform(get("/admin/stages").session(login("autre@example.test"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/stages").session(sessionSansDroit("autre@example.test"))).andExpect(status().isForbidden());
     }
 
     @Test
@@ -93,7 +92,7 @@ class NavigationSsrTest extends SsrTestSupport {
     void lesFeuillesDeStyleDuLayoutSontServies() throws Exception {
         MockHttpSession session = login("admin@example.test");
         mvc.perform(get("/commun/css/bootstrap.min.css").session(session)).andExpect(status().isOk());
-        mvc.perform(get("/ssr/css/ssr.css").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/commun/css/theme.css").session(session)).andExpect(status().isOk());
     }
 
     @ParameterizedTest

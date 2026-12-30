@@ -23,8 +23,8 @@ class ContratRestTest extends SupportRest {
         Scenario s = scenario(false);
         var autre = ajouterEtudiant("autre");
         var planification = metier.creerStage(stageDonnees(autre.id(), s.entreprise().id()));
-        var enseignant = ouvrirSession(s.enseignant().email());
-        var etudiant = ouvrirSession(autre.email());
+        var enseignant = ouvrirJwt(s.enseignant().email());
+        var etudiant = ouvrirJwt(autre.email());
         String stage = "/api/stages/" + s.stage().id();
         String stageAutre = "/api/stages/" + planification.id();
 
@@ -60,10 +60,10 @@ class ContratRestTest extends SupportRest {
         String chemin = "/api/stages/" + s.stage().id() + "/reunions";
         SecurityContextHolder.clearContext();
         erreur(mvc.perform(post(chemin).servletPath(chemin)), 401, "NON_AUTHENTIFIE");
-        var enseignant = ouvrirSession(s.enseignant().email());
-        var admin = ouvrirSession("admin@example.test");
-        erreur(mvc.perform(post(chemin).servletPath(chemin).session(enseignant.session())), 403, "CSRF_INVALIDE");
-        erreur(mvc.perform(post(chemin).servletPath(chemin).session(enseignant.session())
+        var enseignant = ouvrirJwt(s.enseignant().email());
+        var admin = ouvrirJwt("admin@example.test");
+        erreur(mvc.perform(post(chemin).servletPath(chemin).cookie(enseignant.cookie())), 403, "CSRF_INVALIDE");
+        erreur(mvc.perform(post(chemin).servletPath(chemin).cookie(enseignant.cookie())
                 .header(enseignant.entete(), "jeton-invalide")), 403, "CSRF_INVALIDE");
         erreur(envoyer(admin, get(chemin).servletPath(chemin)), 403, "ACCES_INTERDIT");
         erreur(envoyer(enseignant, patch(chemin)), 405, "METHODE_INTERDITE")
@@ -79,8 +79,8 @@ class ContratRestTest extends SupportRest {
     @Test
     void validationRefuseLesChampsTypesEtFormatsInvalidesSansEcrire() throws Exception {
         Scenario s = scenario(true);
-        var enseignant = ouvrirSession(s.enseignant().email());
-        var etudiant = ouvrirSession(s.etudiant().email());
+        var enseignant = ouvrirJwt(s.enseignant().email());
+        var etudiant = ouvrirJwt(s.etudiant().email());
         String stage = "/api/stages/" + s.stage().id();
         long etape = lire(envoyer(etudiant, get(stage + "/etapes"))).get(0).get("id").asLong();
 

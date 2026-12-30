@@ -1,5 +1,7 @@
 package tn.iit.gestionstages.web.rest;
 
+import tn.iit.gestionstages.support.ConnexionJwtTest;
+
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,8 +22,8 @@ class SuiviRestTest extends SupportRest {
         var second = metier.creerStage(stageDonnees(autre.id(), s.entreprise().id()));
         metier.affecterEncadrant(second.id(), s.enseignant().id());
         metier.demarrerStage(second.id());
-        var enseignant = ouvrirSession(s.enseignant().email());
-        var etudiant = ouvrirSession(s.etudiant().email());
+        var enseignant = ouvrirJwt(s.enseignant().email());
+        var etudiant = ouvrirJwt(s.etudiant().email());
         String stage = "/api/stages/" + s.stage().id();
         String reunionsStage = stage + "/reunions";
         String corps = """
@@ -62,8 +64,8 @@ class SuiviRestTest extends SupportRest {
     void reaffectationEtCloturePreserventLesVersions() throws Exception {
         Scenario s = scenario(true);
         var remplacant = ajouterEnseignant("nouvel-encadrant");
-        var ancien = ouvrirSession(s.enseignant().email());
-        var etudiant = ouvrirSession(s.etudiant().email());
+        var ancien = ouvrirJwt(s.enseignant().email());
+        var etudiant = ouvrirJwt(s.etudiant().email());
         String stage = "/api/stages/" + s.stage().id();
         var etapes = lire(envoyer(etudiant, get(stage + "/etapes")).andExpect(status().isOk()));
         String premiere = stage + "/etapes/" + etapes.get(0).get("id").asLong();
@@ -88,7 +90,7 @@ class SuiviRestTest extends SupportRest {
 
         connecter(adminId);
         metier.affecterEncadrant(s.stage().id(), remplacant.id());
-        var encadrant = ouvrirSession(remplacant.email());
+        var encadrant = ouvrirJwt(remplacant.email());
         erreur(envoyer(ancien, get(stage)), 403, "ACCES_INTERDIT");
         erreur(envoyer(ancien, post(validation), corpsValidation(nouvelle)), 403, "ACCES_INTERDIT");
         envoyer(encadrant, post(validation), corpsValidation(nouvelle)).andExpect(status().isOk())
@@ -112,7 +114,7 @@ class SuiviRestTest extends SupportRest {
         assertThat(declarations.count()).isEqualTo(4);
     }
 
-    private long declarer(Connexion etudiant, String etape) throws Exception {
+    private long declarer(ConnexionJwtTest etudiant, String etape) throws Exception {
         return lire(envoyer(etudiant, post(etape + "/avancements"),
                 """
                 {"description":"Étape préparée"}

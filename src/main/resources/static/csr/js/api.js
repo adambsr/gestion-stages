@@ -12,7 +12,7 @@ export class ErreurApi extends Error {
     }
 }
 
-async function requete(chemin, {methode = "GET", donnees, signal} = {}) {
+export async function requete(chemin, {methode = "GET", donnees, signal} = {}) {
     const enTetes = new Headers({Accept: "application/json"});
     if (donnees !== undefined) {
         enTetes.set("Content-Type", "application/json");
@@ -44,6 +44,7 @@ async function requete(chemin, {methode = "GET", donnees, signal} = {}) {
         }
     }
     if (!reponse.ok) {
+        if (reponse.status === 401 || contenu?.code === "CSRF_INVALIDE") csrf = undefined;
         throw new ErreurApi(reponse.status, contenu);
     }
     if (contenu === undefined) {

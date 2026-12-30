@@ -1,6 +1,8 @@
 # Proposition de contrat — Authentification SSR par session et CSR par JWT
 
-**Statut** — Proposition pour une PR de contrat dédiée. Validation attendue d’Afra Kout, d’Ahmed Adam Boussarsar et de Khaled Cherif avant modification des [contrats HTTP](../contrat-http.md), [SSR](../contrat-ssr.md) et [Security](../security.md).
+**Historique** — Le [contrat de parité](contrat-parite-ssr-csr.md) reprend et étend cette proposition.
+
+**Statut initial** — Proposition pour une PR de contrat dédiée. Validation attendue d’Afra Kout, d’Ahmed Adam Boussarsar et de Khaled Cherif avant modification des [contrats HTTP](../contrat-http.md), [SSR](../contrat-ssr.md) et [Security](../security.md).
 
 Un [prototype local facultatif](tests/rest.md#recette-navigateur) permet d’essayer les endpoints CSR avec le contrat V1 intact. Il conserve les clés et révocations dans le processus, alors que les décisions de sécurité et de persistance pour une intégration commune restent soumises à revue.
 

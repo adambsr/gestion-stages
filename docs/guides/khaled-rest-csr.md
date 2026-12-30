@@ -43,13 +43,9 @@ Les réponses utilisent ISO pour les dates, UTC pour les Instant, les enums appr
 
 ## Connexion et appels JavaScript
 
-Ouvrir /login depuis Spring Boot. Le POST /login crée JSESSIONID puis redirige selon le rôle. Le serveur embarqué héberge aussi les pages /csr/enseignant.html et /csr/etudiant.html lorsqu'elles seront livrées.
+Ouvrir `/csr/connexion.html` depuis Spring Boot. `api.js` centralise `fetch`, le CSRF en mémoire et les erreurs HTTP. Les données de l’administration passent par `/api/admin/**`, celles du suivi par `/api/stages/**`. Utiliser `textContent` pour les données et vérifier les liens HTTP(S). Après 401, revenir à la connexion CSR. Après un refus CSRF, demander une nouvelle soumission volontaire.
 
-Dans api.js, charger GET /api/session avec `credentials: "same-origin"` et `Accept: "application/json"`. Conserver en mémoire `csrf.headerName` et `csrf.token`. Les POST, PUT et DELETE utilisent cet en-tête dynamique ; ajouter Content-Type application/json si un corps est requis.
-
-Le token est renouvelé à chaque nouvelle authentification. Après 401, retourner à /login. Après CSRF_INVALIDE, relire la session et demander une nouvelle soumission volontaire ; après ACCES_INTERDIT, fermer le détail inaccessible. Après CONFLIT, recharger les données et proposer une relecture. Utiliser textContent pour les données utilisateur et contrôler les liens HTTP(S). Le formulaire de logout envoie POST /logout avec le champ _csrf. Garder la session et les jetons dans le navigateur, sans stockage persistant.
-
-Ne pas ouvrir les HTML directement via Live Server : la même origine Spring Boot est requise pour partager session, API et CSRF.
+Les pages CSR sont servies sur la même origine que l’API. Le navigateur gère le cookie JWT HttpOnly, tandis que les formulaires SSR utilisent leur session propre. Voir le [contrat de parité](../khaled/contrat-parite-ssr-csr.md) pour les routes et le [guide d’installation](installation-locale.md) pour fournir la clé JWT.
 
 ## Tests et recette
 

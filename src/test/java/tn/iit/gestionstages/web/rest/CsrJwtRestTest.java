@@ -11,7 +11,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import tn.iit.gestionstages.support.MetierTestSupport;
@@ -28,9 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "server.address=127.0.0.1",
         "spring.datasource.url=jdbc:h2:mem:csr-jwt-rest;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000"
 })
-@ActiveProfiles({"test", "csr-jwt-local"})
 @AutoConfigureMockMvc
-class CsrJwtLocalRestTest extends MetierTestSupport {
+class CsrJwtRestTest extends MetierTestSupport {
     private static final String CSRF = "/api/auth/csr/csrf";
     private static final String LOGIN = "/api/auth/csr/login";
     private static final String LOGOUT = "/api/auth/csr/logout";
@@ -80,6 +78,9 @@ class CsrJwtLocalRestTest extends MetierTestSupport {
                         .header("X-CSRF-TOKEN", avant.token()).contentType("application/json").content(corps))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALIDE"));
         String jeton = jetonAuthentifie(jwt);
+        mvc.perform(post(reunions).servletPath(reunions).cookie(jwt).param("_csrf", jeton)
+                        .contentType("application/json").content(corps))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALIDE"));
         mvc.perform(post(reunions).servletPath(reunions).cookie(jwt).header("X-CSRF-TOKEN", jeton)
                         .contentType("application/json").content(corps))
                 .andExpect(status().isCreated());
@@ -92,16 +93,18 @@ class CsrJwtLocalRestTest extends MetierTestSupport {
     }
 
     @Test
-    void loginProtegeRefuseAdminEtJwtAltere() throws Exception {
+    void loginProtegeAccepteAdminEtRefuseJwtAltere() throws Exception {
         Scenario s = scenario(true);
         SecurityContextHolder.clearContext();
         mvc.perform(post(LOGIN).servletPath(LOGIN).contentType("application/json")
                         .content(identifiants(s.etudiant().email())))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("CSRF_INVALIDE"));
         var csrf = jetonAnonyme();
-        mvc.perform(post(LOGIN).servletPath(LOGIN).cookie(csrf.cookie()).header("X-CSRF-TOKEN", csrf.token())
-                        .contentType("application/json").content(identifiants("admin@example.test")))
-                .andExpect(status().isUnauthorized()).andExpect(cookie().doesNotExist(COOKIE));
+        var admin = connecter("admin@example.test", csrf);
+        assertThat(contenu(admin).get("role").asText()).isEqualTo("ADMIN");
+        mvc.perform(get("/csr/admin/stages.html").cookie(admin.getResponse().getCookie(COOKIE)))
+                .andExpect(status().isOk());
+        csrf = jetonAnonyme();
         var connexion = connecter(s.etudiant().email(), csrf);
         assertThat(contenu(connexion).get("role").asText()).isEqualTo("ETUDIANT");
         var jwt = connexion.getResponse().getCookie(COOKIE);

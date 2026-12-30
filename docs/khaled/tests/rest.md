@@ -1,4 +1,8 @@
-# Recette de l’API REST de suivi
+# Recette de l’API REST de suivi — prototype historique
+
+Cette page conserve la recette historique du 27 décembre 2026. Pour le lancement actuel, utiliser le [guide d’installation](../../guides/installation-locale.md) et le [contrat de parité](../contrat-parite-ssr-csr.md).
+
+Sur `feature/csr-admin-parity`, la recette HTTP du 30 décembre 2026 a utilisé un serveur embarqué et une base H2 isolée. Elle a couvert la connexion des trois rôles en JWT, la création et l’affectation en CSR, la modification en SSR et la relecture via REST. Les trois validations ont clôturé le stage après le refus d’une déclaration dépassée. Les deux ordres de déconnexion ont préservé l’autre authentification. Le rendu visuel dans un navigateur et le redémarrage MariaDB restent à vérifier.
 
 Les [routes et schémas du contrat HTTP V1](../../contrat-http.md) sont exercés avec MockMvc, les services métier réels et H2. Les tests ouvrent une session via le formulaire de connexion et récupèrent le jeton dans `GET /api/session`.
 

@@ -7,6 +7,8 @@ Le contrat V1 est approuvé. Adam a terminé le développement initial du backen
 
 Afra et Khaled peuvent développer indépendamment leurs interfaces métier à partir du même commit de `main` validé, en utilisant les services réels de `StageMetierI` et, si nécessaire, le jeu de données facultatif `local,demo`. Le login, la navigation d'authentification et `GET /api/session` sont déjà disponibles.
 
+Sur la branche locale `feature/csr-admin-parity`, l’administration est accessible en Thymeleaf à `/login` et en HTML/CSS/JavaScript à `/csr/connexion.html`. Les deux interfaces utilisent le même métier. Le CSR comprend aussi le suivi enseignant et étudiant. Voir le [contrat de parité](docs/khaled/contrat-parite-ssr-csr.md) et le [guide d’installation](docs/guides/installation-locale.md) pour configurer la clé JWT.
+
 ## Documentation de travail du Jalon 6
 
 Documents à lire avant de développer : les consignes du dépôt, le guide d'équipe, l'architecture, la sécurité commune, le contrat métier et le contrat de son interface. Les guides de prise en main détaillent les étapes de développement sur chaque branche.
@@ -54,7 +56,7 @@ Voir aussi les [résultats et la provenance du socle](docs/adam/tests/socle.md).
 
 Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Suivre le [guide d'installation](docs/guides/installation-locale.md), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Le profil facultatif `local,demo` initialise exclusivement la base dédiée `gestion_stages_demo` via les services métier, à partir de `DEMO_PASSWORD` fourni localement.
 
-H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. La connexion, la navigation d'authentification et `GET /api/session` sont livrés ; les pages et endpoints métier restent au jalon web. Après connexion, la destination du rôle peut encore donner 404 tant que sa couche web n'existe pas.
+H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. Le guide d’installation précise les paramètres de lancement HTTP réservés à la boucle locale.
 
 Lors du premier lancement sur une base sans administrateur, fournir `ADMIN_EMAIL` et `ADMIN_PASSWORD` dans l'environnement avec les invites masquées de l'architecture. Le démarrage refuse des valeurs absentes ou invalides et ne remplace jamais un administrateur existant. Les tests désactivent cette initialisation par défaut et n'utilisent que des comptes fictifs isolés.
 

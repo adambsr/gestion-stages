@@ -116,10 +116,10 @@ export function tableau(titres, lignes, messageVide) {
     return conteneur;
 }
 
-export function tableauStages(stages) {
+export function tableauStages(stages, destination = stage => `#stage-${stage.id}`) {
     const titres = ["Sujet", "Étudiant", "Entreprise", "Encadrant", "Période", "État", "Étapes validées"];
     return tableau(titres, stages.map(stage => [
-        lien(stage.sujet, `#stage-${stage.id}`, "principal"),
+        lien(stage.sujet, destination(stage), "principal"),
         etudiant(stage), stage.raisonSociale, encadrant(stage), periode(stage), etatStage(stage.etat), progression(stage)
     ]), "Aucun stage à afficher.");
 }
@@ -139,10 +139,15 @@ export function ficheStage(stage) {
     return fiche;
 }
 
-export function tableauHistorique(historique) {
-    return tableau(["Date", "Événement", "Auteur", "Détail", "État du stage"], historique.map(entree => [
+export function tableauHistorique(historique, complet = false) {
+    const titres = ["Date", "Événement", "Auteur", "Détail"];
+    if (complet) titres.push("Ancien état");
+    titres.push(complet ? "Nouvel état" : "État du stage");
+    return tableau(titres, historique.map(entree => [
         instantTunis(entree.dateEvenement), evenements[entree.evenement] ?? entree.evenement,
-        entree.auteur, entree.detail ?? "—", entree.nouvelEtat ? etatStage(entree.nouvelEtat) : "Inchangé"
+        entree.auteur, entree.detail ?? "—",
+        ...(complet ? [entree.ancienEtat ? etatStage(entree.ancienEtat) : "—"] : []),
+        entree.nouvelEtat ? etatStage(entree.nouvelEtat) : "Inchangé"
     ]), "Aucun événement enregistré.");
 }
 
@@ -159,7 +164,9 @@ export function lienLivrable(adresse) {
     return undefined;
 }
 
-export function encadrerPage(accueil, deconnecter) {
+export function encadrerPage(accueil, deconnecter, rubriques = [[
+    document.body.dataset.role === "ENSEIGNANT" ? "Stages encadrés" : "Mes stages", accueil, true
+]]) {
     const entete = element("header", "entete");
     const contenu = element("div", "container entete-contenu");
     const marque = lien("GestionStages", accueil, "marque");
@@ -171,11 +178,13 @@ export function encadrerPage(accueil, deconnecter) {
     const nav = element("nav");
     nav.setAttribute("aria-label", "Navigation principale");
     const liste = element("ul", "rubriques");
-    const rubrique = element("li", "active");
-    const actuel = lien(document.body.dataset.role === "ENSEIGNANT" ? "Stages encadrés" : "Mes stages", accueil);
-    actuel.setAttribute("aria-current", "page");
-    rubrique.append(actuel);
-    liste.append(rubrique);
+    for (const [texte, adresse, active] of rubriques) {
+        const rubrique = element("li", active ? "active" : "");
+        const lienRubrique = lien(texte, adresse);
+        if (active) lienRubrique.setAttribute("aria-current", "page");
+        rubrique.append(lienRubrique);
+        liste.append(rubrique);
+    }
     nav.append(liste);
 
     const actions = element("div", "compte");

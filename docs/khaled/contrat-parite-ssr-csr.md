@@ -30,6 +30,7 @@ Le préfixe `/api/admin` exige un JWT d’administrateur. Chaque contrôleur app
 | `POST` | `/stages/{stageId}/demarrage` | Sans corps, `200` avec le stage démarré |
 | `GET` | `/stages/{stageId}/etat`, `/stages/{stageId}/historique` | `200`, objet d’état ou tableau d’événements au format HTTP V1 |
 | `GET` | `/statistiques` | `200`, compteurs de `StatistiquesStages` |
+| `GET` | `/compte` | `200`, e-mail du compte courant pour le bandeau d’administration |
 
 Les corps de création et de modification reprennent les champs des types `EtudiantDonnees`, `EnseignantDonnees`, `EntrepriseDonnees` et `StageDonnees`. Pour un étudiant ou un enseignant, le `POST` exige en plus `motDePasseInitial`. Le `PUT` refuse ce champ. La confirmation de saisie appartient au formulaire. Les vues JSON reprennent les champs des vues métier correspondantes et les formats de date V1. Aucun mot de passe ni hash dans une réponse. Les listes sans résultat valent `[]`. Les identifiants sont positifs et les champs inconnus sont rejetés.
 

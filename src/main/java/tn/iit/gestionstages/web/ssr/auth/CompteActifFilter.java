@@ -15,19 +15,19 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.CookieClearingLogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tn.iit.gestionstages.repository.CompteRepository;
+import tn.iit.gestionstages.security.CompteUserDetailsService;
 import tn.iit.gestionstages.security.ComptePrincipal;
 import tn.iit.gestionstages.web.GestionErreursSecurite;
 
 /** Enregistre uniquement dans SecurityFilterChain, jamais comme filtre servlet autonome. */
 class CompteActifFilter extends OncePerRequestFilter {
 
-    private final CompteRepository comptes;
+    private final CompteUserDetailsService comptes;
     private final GestionErreursSecurite erreurs;
     private final SecurityContextLogoutHandler deconnexion = new SecurityContextLogoutHandler();
     private final CookieClearingLogoutHandler cookies = new CookieClearingLogoutHandler("JSESSIONID");
 
-    CompteActifFilter(CompteRepository comptes, GestionErreursSecurite erreurs) {
+    CompteActifFilter(CompteUserDetailsService comptes, GestionErreursSecurite erreurs) {
         this.comptes = comptes;
         this.erreurs = erreurs;
     }
@@ -57,7 +57,8 @@ class CompteActifFilter extends OncePerRequestFilter {
         }
         Set<String> autorites = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority).collect(Collectors.toSet());
-        return comptes.findById(principal.getCompteId())
-                .filter(c -> c.isActif() && autorites.equals(Set.of("ROLE_" + c.getRole().name()))).isPresent();
+        return comptes.chargerActif(principal.getCompteId())
+                .filter(courant -> courant.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+                        .collect(Collectors.toSet()).equals(autorites)).isPresent();
     }
 }
