@@ -1,0 +1,25 @@
+---
+title: Partie 2 — Diagramme de déploiement CSR
+---
+flowchart LR
+    subgraph Hote["Poste de démonstration"]
+        direction LR
+        Navigateur["Navigateur<br/>Administrateur · Enseignant · Étudiant"]
+
+        subgraph Compose["Docker — réseau Compose"]
+            direction LR
+            subgraph App["Conteneur app — Java 17 / Tomcat :8080"]
+                Jar["JAR GestionStages<br/>Pages statiques CSR et API REST"]
+            end
+
+            subgraph Base["Conteneur db — MariaDB 10.11 :3306"]
+                MariaDB[("Comptes, stages, suivi<br/>et révocations JWT")]
+            end
+        end
+
+        Volume[("Volume mariadb_data<br/>/var/lib/mysql")]
+    end
+
+    Navigateur <-->|"HTTP même origine<br/>127.0.0.1:8080 par défaut"| Jar
+    Jar <-->|"JDBC sur le réseau Compose<br/>db:3306"| MariaDB
+    MariaDB --- Volume
