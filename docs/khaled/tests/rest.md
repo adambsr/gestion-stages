@@ -2,7 +2,22 @@
 
 Cette page conserve la recette historique du 27 décembre 2026. Pour le lancement actuel, utiliser le [guide d’installation](../../guides/installation-locale.md) et le [contrat de parité](../contrat-parite-ssr-csr.md).
 
-Sur `feature/csr-admin-parity`, la recette HTTP du 30 décembre 2026 a utilisé un serveur embarqué et une base H2 isolée. Elle a couvert la connexion des trois rôles en JWT, la création et l’affectation en CSR, la modification en SSR et la relecture via REST. Les trois validations ont clôturé le stage après le refus d’une déclaration dépassée. Les deux ordres de déconnexion ont préservé l’autre authentification. Le rendu visuel dans un navigateur et le redémarrage MariaDB restent à vérifier.
+Sur `feature/csr-admin-parity`, la recette HTTP du 30 décembre 2026 a utilisé un serveur embarqué et une base H2 isolée. Elle a couvert la connexion des trois rôles en JWT, la création et l’affectation en CSR, la modification en SSR et la relecture via REST. Les trois validations ont clôturé le stage après le refus d’une déclaration dépassée.
+
+Dans Edge, les cinq écrans d’administration CSR ont affiché les données de recette. Le comparatif des listes de stages a couvert la largeur de bureau et le point de bascule des tableaux en fiches avec le zoom à 200 %. Une entreprise saisie dans le formulaire CSR est apparue en SSR. Les deux ordres de déconnexion ont préservé l’autre connexion après rechargement dans la même fenêtre privée. Le redémarrage MariaDB reste à vérifier.
+
+## Correspondance des écrans sur la branche de parité
+
+| SSR | CSR sous `/csr/admin/` | Actions |
+|---|---|---|
+| `/admin/etudiants`, `/admin/enseignants` | `etudiants.html`, `enseignants.html` | Liste, `?vue=nouveau`, `?vue=modifier&id=…`, suppression et activation depuis la liste |
+| `/admin/entreprises` | `entreprises.html` | Liste, `?vue=nouveau`, `?vue=modifier&id=…`, suppression depuis la liste |
+| `/admin/stages` | `stages.html` | Liste et `?vue=nouveau` |
+| `/admin/stages/{id}` | `stages.html?vue=detail&id=…` | Fiche, démarrage et suppression selon l’état |
+| Modification, affectation, état et historique d’un stage | `stages.html?vue=modifier`, `affectation`, `etat` ou `historique`, avec `&id=…` | Modification, affectation ou réaffectation, lecture de l’état et de l’historique |
+| `/admin/statistiques` | `statistiques.html` | Totaux et répartition par état et encadrement |
+
+## Recette historique du prototype
 
 Les [routes et schémas du contrat HTTP V1](../../contrat-http.md) sont exercés avec MockMvc, les services métier réels et H2. Les tests ouvrent une session via le formulaire de connexion et récupèrent le jeton dans `GET /api/session`.
 

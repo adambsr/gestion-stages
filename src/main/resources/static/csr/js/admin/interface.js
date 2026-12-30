@@ -7,8 +7,12 @@ const message = document.querySelector("#message");
 
 export function titre(texte, ...actions) {
     const zone = element("div", "titre-page");
-    zone.append(element("h1", "coupable", texte), ...actions);
+    zone.append(element("h1", "coupable", texte), ...actions.filter(Boolean));
     return zone;
+}
+
+export function compteur(nombre, nom) {
+    return nombre ? element("span", "compteur", `${nombre} ${nom}${nombre === 1 ? "" : "s"}`) : null;
 }
 
 export function afficherMessage(texte, erreur = false) {

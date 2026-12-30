@@ -1,10 +1,11 @@
 import {element, lien, tableau} from "../commun.js";
-import {action, afficherMessage, apiAdmin, editeur, titre} from "./interface.js";
+import {action, afficherMessage, apiAdmin, compteur, editeur, titre} from "./interface.js";
 
 const champ = (nom, label, max, type = "text", requis = true) => ({nom, label, max, type, requis});
 const nom = champ("nom", "Nom", 80);
 const prenom = champ("prenom", "Prénom", 80);
 const email = champ("email", "E-mail", 150, "email");
+const nomComplet = item => `${item.prenom} ${item.nom}`;
 const motsDePasse = [
     {...champ("motDePasseInitial", "Mot de passe initial", 72, "password"), min: 8},
     {...champ("confirmationMotDePasse", "Confirmation du mot de passe", 72, "password"), min: 8}
@@ -12,28 +13,41 @@ const motsDePasse = [
 
 const definitions = {
     etudiants: {
-        titre: "Étudiants", ajout: "Ajouter un étudiant", compte: true,
+        titre: "Liste des étudiants", ajout: "Ajouter un étudiant", modification: "Modifier un étudiant",
+        type: "étudiant", vide: "Aucun étudiant enregistré.", nom: nomComplet, compte: true,
         champs: [champ("matricule", "Matricule", 30), nom, prenom, email, champ("classe", "Classe", 50)],
-        colonnes: ["Matricule", "Nom et prénom", "E-mail", "Classe", "Compte"],
-        valeurs: item => [item.matricule, `${item.nom} ${item.prenom}`, item.email, item.classe, etatCompte(item)]
+        colonnes: ["Étudiant", "E-mail", "Classe", "Compte"],
+        valeurs: item => [identite(nomComplet(item), item.matricule), element("span", "coupable", item.email),
+            item.classe, etatCompte(item)]
     },
     enseignants: {
-        titre: "Enseignants", ajout: "Ajouter un enseignant", compte: true,
+        titre: "Liste des enseignants", ajout: "Ajouter un enseignant", modification: "Modifier un enseignant",
+        type: "enseignant", vide: "Aucun enseignant enregistré.", nom: nomComplet, compte: true,
         champs: [nom, prenom, email, champ("specialite", "Spécialité", 100)],
-        colonnes: ["Nom et prénom", "E-mail", "Spécialité", "Compte"],
-        valeurs: item => [`${item.nom} ${item.prenom}`, item.email, item.specialite, etatCompte(item)]
+        colonnes: ["Enseignant", "E-mail", "Spécialité", "Compte"],
+        valeurs: item => [identite(nomComplet(item)), element("span", "coupable", item.email),
+            item.specialite, etatCompte(item)]
     },
     entreprises: {
-        titre: "Entreprises", ajout: "Ajouter une entreprise", compte: false,
+        titre: "Liste des entreprises", ajout: "Ajouter une entreprise", modification: "Modifier une entreprise",
+        type: "entreprise", vide: "Aucune entreprise enregistrée.", nom: item => item.raisonSociale, compte: false,
         champs: [champ("raisonSociale", "Raison sociale", 150), champ("adresse", "Adresse", 250, "text", false),
             {...email, requis: false}, champ("telephone", "Téléphone", 30, "tel", false)],
-        colonnes: ["Raison sociale", "Adresse", "E-mail", "Téléphone"],
-        valeurs: item => [item.raisonSociale, item.adresse ?? "—", item.email ?? "—", item.telephone ?? "—"]
+        colonnes: ["Entreprise", "E-mail", "Téléphone"],
+        valeurs: item => [identite(item.raisonSociale, item.adresse),
+            element("span", "coupable", item.email ?? "Non renseigné"), item.telephone ?? "Non renseigné"]
     }
 };
 
 function etatCompte(item) {
-    return element("span", `etat etat-${item.actif ? "TERMINE" : "PLANIFIE"}`, item.actif ? "Actif" : "Inactif");
+    return element("span", `etat compte-${item.actif ? "actif" : "inactif"}`, item.actif ? "Actif" : "Inactif");
+}
+
+function identite(nom, detail) {
+    const bloc = element("div");
+    bloc.append(element("span", "principal", nom));
+    if (detail) bloc.append(element("span", "secondaire", detail));
+    return bloc;
 }
 
 export async function afficherReferentiel(rubrique, vue, id, rafraichir) {
@@ -45,7 +59,7 @@ export async function afficherReferentiel(rubrique, vue, id, rafraichir) {
         const valeurs = creation ? {} : await apiAdmin(route);
         const champs = creation && definition.compte ? [...definition.champs, ...motsDePasse] : definition.champs;
         return [editeur({
-            titrePage: creation ? definition.ajout : "Modifier la fiche", champs, valeurs, retour: page,
+            titrePage: creation ? definition.ajout : definition.modification, champs, valeurs, retour: page,
             enregistrer: async donnees => {
                 await apiAdmin(route, {methode: creation ? "POST" : "PUT", donnees});
                 window.location.assign(`${page}?enregistre`);
@@ -56,7 +70,9 @@ export async function afficherReferentiel(rubrique, vue, id, rafraichir) {
     const items = await apiAdmin(rubrique);
     const lignes = items.map(item => {
         const actions = element("div", "boutons");
-        actions.append(lien("Modifier", `?vue=modifier&id=${item.id}`, "btn btn-default btn-sm"));
+        const modifier = lien("Modifier", `?vue=modifier&id=${item.id}`, "btn btn-default btn-sm");
+        modifier.setAttribute("aria-label", `Modifier ${definition.nom(item)}`);
+        actions.append(modifier);
         if (definition.compte) {
             actions.append(action(item.actif ? "Désactiver" : "Activer", "btn btn-default btn-sm", async () => {
                 await apiAdmin(`comptes/${item.compteId}/activation`, {methode: "PUT", donnees: {actif: !item.actif}});
@@ -71,7 +87,7 @@ export async function afficherReferentiel(rubrique, vue, id, rafraichir) {
         }, "Confirmer la suppression ?"));
         return [...definition.valeurs(item), actions];
     });
-    return [titre(definition.titre, element("span", "compteur", items.length),
+    return [titre(definition.titre, compteur(items.length, definition.type),
         lien(definition.ajout, "?vue=nouveau", "btn btn-primary actions")),
-        tableau([...definition.colonnes, "Actions"], lignes, "Aucune fiche enregistrée.")];
+        tableau([...definition.colonnes, "Actions"], lignes, definition.vide)];
 }

@@ -1,5 +1,5 @@
 import {element, etatStage, ficheStage, lien, tableauHistorique, tableauStages} from "../commun.js";
-import {action, afficherMessage, apiAdmin, editeur, titre} from "./interface.js";
+import {action, afficherMessage, apiAdmin, compteur, editeur, titre} from "./interface.js";
 
 const page = "stages.html";
 const destination = (id, vue = "detail") => `?vue=${vue}&id=${id}`;
@@ -68,9 +68,9 @@ export async function afficherStages(vue, id, rafraichir) {
     if (vue === "nouveau") return [await formulaireStage()];
     if (!id || !["detail", "modifier", "affectation", "etat", "historique"].includes(vue)) {
         const stages = await apiAdmin("stages");
-        return [titre("Liste des stages", element("span", "compteur", stages.length),
+        return [titre("Liste des stages", compteur(stages.length, "stage"),
             lien("Ajouter un stage", "?vue=nouveau", "btn btn-primary actions")),
-            tableauStages(stages, stage => destination(stage.id))];
+            tableauStages(stages, stage => destination(stage.id), "Aucun stage enregistré.")];
     }
     const route = `stages/${id}`;
     const stage = await apiAdmin(route);

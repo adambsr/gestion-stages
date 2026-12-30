@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import test from "node:test";
 import {chargerCsrf, connecter, deconnecter, lireStages, lireSuivi, modifierSuivi}
     from "../../main/resources/static/csr/js/api.js";
@@ -6,6 +7,13 @@ import {chargerCsrf, connecter, deconnecter, lireStages, lireSuivi, modifierSuiv
 function json(objet, status = 200) {
     return Response.json(objet, {status});
 }
+
+test("la page statique de connexion fournit le formulaire et la zone d’erreur au client", async () => {
+    const page = await readFile(new URL("../../main/resources/static/csr/connexion.html", import.meta.url), "utf8");
+    assert.match(page, /<form\b[^>]*\bid="connexion"/);
+    assert.match(page, /<p\b[^>]*\bid="erreur"[^>]*\bhidden\b/);
+    assert.doesNotMatch(page, /\b(?:th|layout):[\w-]+=/);
+});
 
 test("enchaîne la connexion CSR, le suivi et la déconnexion sans exposer le JWT au script", async contexte => {
     const appels = [];

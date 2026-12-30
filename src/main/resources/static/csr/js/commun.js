@@ -116,12 +116,14 @@ export function tableau(titres, lignes, messageVide) {
     return conteneur;
 }
 
-export function tableauStages(stages, destination = stage => `#stage-${stage.id}`) {
+export function tableauStages(stages, destination = stage => `#stage-${stage.id}`, messageVide = "Aucun stage à afficher.") {
     const titres = ["Sujet", "Étudiant", "Entreprise", "Encadrant", "Période", "État", "Étapes validées"];
-    return tableau(titres, stages.map(stage => [
-        lien(stage.sujet, destination(stage), "principal"),
-        etudiant(stage), stage.raisonSociale, encadrant(stage), periode(stage), etatStage(stage.etat), progression(stage)
-    ]), "Aucun stage à afficher.");
+    return tableau(titres, stages.map(stage => {
+        const dates = element("div", "dates", dateLocale(stage.dateDebut));
+        dates.append(element("span", "secondaire", `au ${dateLocale(stage.dateFin)}`));
+        return [lien(stage.sujet, destination(stage), "principal"), etudiant(stage), stage.raisonSociale,
+            encadrant(stage), dates, etatStage(stage.etat), progression(stage)];
+    }), messageVide);
 }
 
 export function ficheStage(stage) {
