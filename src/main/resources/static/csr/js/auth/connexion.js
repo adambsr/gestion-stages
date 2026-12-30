@@ -1,4 +1,4 @@
-import {connecter, urlCsr} from "./api.js";
+import {connecter, urlCsr} from "../api.js";
 
 const formulaire = document.querySelector("#connexion");
 const erreur = document.querySelector("#erreur");

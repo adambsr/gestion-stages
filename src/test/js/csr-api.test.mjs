@@ -1,18 +1,38 @@
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
+import {readdir, readFile} from "node:fs/promises";
 import test from "node:test";
-import {chargerCsrf, connecter, deconnecter, lireStages, lireSuivi, modifierSuivi}
-    from "../../main/resources/static/csr/js/api.js";
+import {chargerCsrf, connecter, deconnecter} from "../../main/resources/static/csr/js/api.js";
+import {lireStages, lireSuivi, modifierSuivi} from "../../main/resources/static/csr/js/suivi/api.js";
+
+const dossierCsr = new URL("../../main/resources/static/csr/", import.meta.url);
 
 function json(objet, status = 200) {
     return Response.json(objet, {status});
 }
 
 test("la page statique de connexion fournit le formulaire et la zone d’erreur au client", async () => {
-    const page = await readFile(new URL("../../main/resources/static/csr/connexion.html", import.meta.url), "utf8");
+    const page = await readFile(new URL("connexion.html", dossierCsr), "utf8");
     assert.match(page, /<form\b[^>]*\bid="connexion"/);
     assert.match(page, /<p\b[^>]*\bid="erreur"[^>]*\bhidden\b/);
     assert.doesNotMatch(page, /\b(?:th|layout):[\w-]+=/);
+});
+
+test("les pages CSR chargent leurs styles et modules sans référence cassée ni module orphelin", async () => {
+    const fichiers = await readdir(dossierCsr, {recursive: true});
+    const aLire = fichiers.filter(fichier => fichier.endsWith(".html")).map(fichier => new URL(fichier, dossierCsr));
+    const visites = new Set();
+    for (const url of aLire) {
+        if (visites.has(url.href)) continue;
+        visites.add(url.href);
+        const texte = await readFile(url, "utf8");
+        const references = url.pathname.endsWith(".html")
+            ? texte.matchAll(/<(?:script\b[^>]*\bsrc|link\b[^>]*\bhref)="([^"\s]+\.(?:js|css))"/g)
+            : texte.matchAll(/\b(?:from|import)\s+"(\.[^"\s]+\.js)"/g);
+        for (const [, reference] of references) aLire.push(new URL(reference, url));
+    }
+    for (const fichier of fichiers.filter(nom => /\.(?:js|css)$/.test(nom))) {
+        assert.ok(visites.has(new URL(fichier, dossierCsr).href), `Ressource CSR orpheline : ${fichier}`);
+    }
 });
 
 test("enchaîne la connexion CSR, le suivi et la déconnexion sans exposer le JWT au script", async contexte => {

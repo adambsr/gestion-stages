@@ -1,8 +1,8 @@
 import {
     bouton, element, etats, etatStage, ficheStage, instantTunis, lien, lienLivrable, reunionLocale,
     section, tableauHistorique, tableauStages, texteLong, vide
-} from "./commun.js";
-import {formulaireDeclaration, formulaireLivrable, formulaireObservation, formulaireReunion} from "./actions.js";
+} from "../commun.js";
+import {formulaireDeclaration, formulaireLivrable, formulaireObservation, formulaireReunion} from "./formulaires.js";
 
 export function vueListe(stages, enseignant) {
     const bloc = element("div");

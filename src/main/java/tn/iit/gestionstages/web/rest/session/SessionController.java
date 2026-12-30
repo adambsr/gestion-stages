@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.web.rest;
+package tn.iit.gestionstages.web.rest.session;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.iit.gestionstages.metier.StageMetierI;
 import tn.iit.gestionstages.metier.dto.CompteVue;
-import tn.iit.gestionstages.web.rest.dto.response.SessionResponse;
 
 /** Seule route REST du Jalon 4 ; les routes de suivi restent a Khaled. */
 @RestController

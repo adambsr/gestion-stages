@@ -1,6 +1,7 @@
-import {chargerCsrf, deconnecter, ErreurApi, lireStages, lireSuivi, modifierSuivi} from "./api.js";
-import {allerConnexion, bouton, element, encadrerPage, vide} from "./commun.js";
-import {vueListe, vueSuivi} from "./vue-suivi.js";
+import {chargerCsrf, deconnecter, ErreurApi} from "../api.js";
+import {lireStages, lireSuivi, modifierSuivi} from "./api.js";
+import {allerConnexion, bouton, element, encadrerPage, vide} from "../commun.js";
+import {vueListe, vueSuivi} from "./vues.js";
 
 const application = document.querySelector("#application");
 const enseignant = document.body.dataset.role === "ENSEIGNANT";

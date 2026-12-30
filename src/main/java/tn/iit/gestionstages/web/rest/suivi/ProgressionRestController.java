@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.web.rest;
+package tn.iit.gestionstages.web.rest.suivi;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

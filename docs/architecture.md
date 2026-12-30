@@ -36,14 +36,18 @@ Trois tiers physiques — navigateur, serveur Spring Boot avec Tomcat embarqué 
 
 Les packages Java partent de `src/main/java/tn/iit/gestionstages/` et leurs tests de `src/test/java/tn/iit/gestionstages/`. Les ressources partent de `src/main/resources/`.
 
-| Responsable | Arborescence cible |
+| Responsable | Arborescence sur la branche de parité |
 |---|---|
 | Adam | `GestionStagesApplication.java`, `model/`, `repository/`, `metier/StageMetierI.java`, `metier/{dto,enums,exception,impl}/`, `security/`, `config/`, tests `{repository,metier,security,integration}/` |
-| Afra | `web/ssr/` avec `form/` et `exception/`, tests `web/ssr/`, `messages.properties`, `templates/{layout.html,login.html,fragments/,error/}`, `templates/admin/{etudiants/,enseignants/,entreprises/,stages/,statistiques.html}`, `static/ssr/{css,js}/` |
-| Khaled | `web/rest/` avec `dto/{request,response}/`, `mapper/` et `exception/`, tests `web/rest/`, `static/csr/{enseignant.html,etudiant.html,css/,js/}`. Modules `api.js`, `commun.js`, `enseignant.js` et `etudiant.js` |
+| Afra | `web/ssr/` pour MVC, `auth/` pour la session, `form/` et `exception/` pour l’adaptation des formulaires. `templates/` contient la connexion, le layout, les fragments et les erreurs. `templates/admin/` classe les vues par rubrique. `messages.properties` fournit leurs libellés. |
+| Khaled | `web/rest/admin/` pour l’administration, `suivi/` pour les stages des enseignants et étudiants, `auth/` pour le JWT et `session/` pour `GET /api/session`. `config/`, `dto/`, `mapper/` et `exception/` contiennent les réglages JSON et les adaptateurs communs aux routes REST. |
 | Afra avec Khaled | `static/commun/css/` pour les styles partagés et Bootstrap local |
 | Adam | POM, Wrapper, fichiers Git, `README.md`, `.env.example`, `.dockerignore`, `Dockerfile`, `compose.yaml`, `application.properties` et variantes `local` et `docker`, `src/test/resources/application{,-test}.properties` |
 | Équipe | `AGENTS.md`, guide, contrats et architecture. Adam coordonne les modifications. La documentation backend et ses résultats sont regroupés dans `docs/adam/` et `docs/adam/tests/`. Chaque auteur documente ses résultats pour le rapport commun et ajoute ses figures dans `docs/uml/{ssr,rest-csr,metier-persistance}/`. Rapport commun sous `docs/rapport/`. |
+
+`static/csr/` expose les trois pages d’entrée et les pages d’administration sous `admin/`. Les modules sous `js/auth/`, `js/admin/` et `js/suivi/` correspondent aux trois parcours. `js/api.js` centralise les requêtes et le CSRF, et `js/commun.js` fournit les composants DOM réutilisés. `css/suivi.css` complète le thème commun pour les pages enseignant et étudiant.
+
+`src/test/java/` suit le découpage Java et `support/` contient les fixtures partagées. `src/test/js/` vérifie le client CSR et les références des pages. `src/test/resources/` contient les profils de test. Les tests de sécurité servent les mêmes pages CSR que l’application.
 
 ## Persistance
 

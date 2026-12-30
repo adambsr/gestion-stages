@@ -11,7 +11,7 @@ git switch -c feature/rest-csr
 .\mvnw.cmd clean verify
 ```
 
-Si la branche existe, la synchroniser avec le main validé avec Adam et préserver les contributions existantes. Les fichiers sont sous `web.rest`, ses sous-packages dto/request, dto/response, mapper, exception, et `static/csr`. Coordonner les styles de static/commun avec Afra.
+Si la branche existe, la synchroniser avec le main validé avec Adam et préserver les contributions existantes. Sur la branche de parité, les contrôleurs sont répartis dans `web.rest.admin`, `web.rest.suivi`, `web.rest.auth` et `web.rest.session`. Les pages sont sous `static/csr` et les modules sous `js/admin`, `js/suivi` et `js/auth`. Coordonner les styles de `static/commun` avec Afra. Voir la [carte des sources](../architecture.md#dossiers-et-propriétaires).
 
 Lire le [contrat HTTP](../contrat-http.md), le [contrat métier](../contrat-metier.md) et le [guide Security](../security.md), qui définit la connexion commune. Le TP ServiceWeb REST fournit la méthodologie des DTO, verbes et réponses ; le TP Stateful fournit l'authentification par session.
 

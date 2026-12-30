@@ -21,7 +21,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -52,10 +51,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000",
-        "spring.web.resources.static-locations=classpath:/sondes-security/"
-})
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000")
 @AutoConfigureMockMvc
 @Import(AuthentificationSecurityTest.RoutesTest.class)
 class AuthentificationSecurityTest extends MetierTestSupport {
@@ -67,8 +63,6 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     private static final String SONDE_ETAT = SONDE_API + "/etat";
     private static final String SONDE_REUNIONS = SONDE_API + "/reunions";
     private static final String SONDE_REUNION = SONDE_REUNIONS + "/1";
-    private static final String SONDE_CSR = "/csr/__test__/sonde.js";
-    private static final String SONDE_COMMUN = "/commun/__test__/sonde.css";
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper objectMapper;
@@ -190,11 +184,9 @@ class AuthentificationSecurityTest extends MetierTestSupport {
         ResultActions resultat = mvc.perform(requete);
         if (autorise) {
             resultat.andExpect(status().isOk());
-            if (chemin.equals("/csr/enseignant.html") || chemin.equals("/csr/etudiant.html")) {
-                // Les deux pages statiques conservent les URL exactes protegees par la chaine de session V1.
-                resultat.andExpect(content().bytes(new ClassPathResource("sondes-security" + chemin)
-                        .getContentAsByteArray()));
-            } else if (!chemin.startsWith("/csr/admin")) {
+            if (chemin.startsWith("/csr/")) {
+                resultat.andExpect(content().contentTypeCompatibleWith("text/html"));
+            } else {
                 resultat.andExpect(content().string("sonde"));
             }
         } else if (chemin.startsWith("/api/")) {
@@ -481,7 +473,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     static class RoutesTest {
         private int mutations;
 
-        @GetMapping({SONDE_ADMIN, SONDE_ETUDIANTS, SONDE_CSR, SONDE_COMMUN, SONDE_API, SONDE_ETAT})
+        @GetMapping({SONDE_ADMIN, SONDE_ETUDIANTS, SONDE_API, SONDE_ETAT})
         String lecture() {
             return "sonde";
         }

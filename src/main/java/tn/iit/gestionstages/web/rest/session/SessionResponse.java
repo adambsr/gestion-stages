@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.web.rest.dto.response;
+package tn.iit.gestionstages.web.rest.session;
 
 import tn.iit.gestionstages.metier.enums.Role;
 

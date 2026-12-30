@@ -1,4 +1,4 @@
-package tn.iit.gestionstages.web.rest.dto.request;
+package tn.iit.gestionstages.web.rest.config;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,6 +16,11 @@ import tn.iit.gestionstages.web.rest.admin.EnseignantAdminRestController;
 import tn.iit.gestionstages.web.rest.admin.EntrepriseAdminRestController;
 import tn.iit.gestionstages.web.rest.admin.EtudiantAdminRestController;
 import tn.iit.gestionstages.web.rest.admin.StageAdminRestController;
+import tn.iit.gestionstages.web.rest.dto.request.AvancementRequest;
+import tn.iit.gestionstages.web.rest.dto.request.LivrableRequest;
+import tn.iit.gestionstages.web.rest.dto.request.ObservationRequest;
+import tn.iit.gestionstages.web.rest.dto.request.ReunionRequest;
+import tn.iit.gestionstages.web.rest.dto.request.ValidationRequest;
 
 @Configuration
 class ConfigurationJsonRest implements WebMvcConfigurer {

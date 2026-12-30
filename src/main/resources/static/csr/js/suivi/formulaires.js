@@ -1,4 +1,4 @@
-import {bouton, element} from "./commun.js";
+import {bouton, element} from "../commun.js";
 
 function champ(formulaire, {nom, libelle, type = "text", requis = false, valeur = "", max, choix}) {
     const groupe = element("div", "form-group");
