@@ -4,7 +4,7 @@ Mini-projet IIT du cours *Architectures logicielles évoluées — Framework Spr
 
 ## Avant toute intervention
 
-1. Lire le [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md). Les contrats V1 sont approuvés et les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Respecter le périmètre du Jalon 6 autorisé ci-dessous et la procédure d'évolution des contrats.
+1. Lire le [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md). Les contrats V1 métier et SSR sont la base de référence. La parité SSR/CSR et le JWT sont implémentés sur `feature/csr-admin-parity`, mais leur revue formelle à trois n'est pas consignée ; elle bloque la fusion. Respecter la procédure d'évolution des contrats.
 2. Appliquer, par ordre de priorité, l'énoncé `Projet Spring Boot.pdf` (p. 1–4), les précisions du professeur dans `Notes Projet Zayeni.txt`, les contrats approuvés et les conventions des TP. Les sources de cours sont dans le dossier parent sur le poste de référence. En cas de contradiction, signaler l'écart et corriger le contrat avant le code.
 3. Lire le [contrat métier](docs/contrat-metier.md) et le contrat de l'interface concernée, [SSR](docs/contrat-ssr.md) ou [HTTP/CSR](docs/contrat-http.md). Consulter l'[architecture](docs/architecture.md) pour le modèle et les profils, et le [guide Security](docs/security.md) pour la connexion, les sessions et CSRF.
 4. Examiner les modifications en cours et préserver le travail de chacun. Ne jamais réinitialiser, écraser, reformater ou déplacer les fichiers d'un collègue sans coordination.
@@ -28,7 +28,7 @@ Une application Maven, package `tn.iit.gestionstages`, deux interfaces et une ba
 - Session Spring Security, BCrypt, CSRF pour formulaires et mutations JS. L'identité provient du principal authentifié. Vérifier le rôle, le compte actif, le droit sur le stage et l'appartenance des enfants dans le métier à chaque requête. Ne jamais exposer entités, secrets, traces internes ou hash.
 - Conserver les révisions, les auteurs et l'historique. Valider la déclaration effectivement consultée. Seule la validation de la dernière étape clôture le stage.
 
-## Commandes après livraison du socle
+## Commandes de la livraison
 
 Cible V1 des TP web avancés — Spring Boot 3.3.13, Java 17, Wrapper 3.3.4 avec Maven 3.9.16, MVC, Thymeleaf Layout Dialect 3.4.0, REST JSON, JPA, Validation, Security, MariaDB 10.11 et H2 en test. Le Wrapper et le POM sont livrés. Voir le [guide d'installation locale sans Docker](docs/guides/installation-locale.md).
 
@@ -47,26 +47,27 @@ java -version
 .\mvnw.cmd test "-Dtest=*IntegrationTest"
 .\mvnw.cmd clean verify
 .\mvnw.cmd clean package
+node --test src/test/js/csr-api.test.mjs
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 Respecter ces suffixes de tests. Les tests Maven activent `test` sur H2 sans service externe. Ne jamais utiliser les bases des TP. Adam vérifie aussi les contraintes et la persistance sur MariaDB. Garder les secrets hors du dépôt et des journaux.
 
-## Séquence de développement approuvée
+## Historique et recette finale
 
 Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Adam a achevé le développement initial du backend, avec le socle Maven, la persistance, les 41 opérations métier, Spring Security et l'infrastructure MariaDB/Docker. Voir les [résultats d'intégration](docs/adam/tests/integration.md). Adam reste responsable de la maintenance du backend, de l'intégration commune et du déploiement.
 
-**Le Jalon 6 est explicitement autorisé.** Afra et Khaled peuvent commencer et développer indépendamment leurs couches web en utilisant les services réels de `StageMetierI`. Le jeu de données facultatif `local,demo` permet de travailler sur la base dédiée `gestion_stages_demo` avant l'intégration complète des écrans. Les doubles restent réservés aux tests isolés.
+Le Jalon 6 a livré les couches web en utilisant `StageMetierI`. Le Jalon 7 vérifie les trois rôles, la parité d'administration, la sécurité des deux chaînes, MariaDB native, Docker isolé, les diagrammes et les livrables. Le [dossier de recette](docs/rapport/recette-jalon7.md) sert de registre des preuves et des blocages. Les doubles restent réservés aux tests isolés.
 
-- Afra développe SSR sur `feature/ssr`. Suivre son [guide de développement](docs/guides/afra-ssr.md) et le [contrat SSR](docs/contrat-ssr.md).
-- Khaled développe REST/CSR sur `feature/rest-csr`. Suivre son [guide de développement](docs/guides/khaled-rest-csr.md) et le [contrat HTTP/CSR](docs/contrat-http.md).
-- Les deux membres appliquent le [contrat métier commun](docs/contrat-metier.md) et utilisent le [guide d'installation locale sans Docker](docs/guides/installation-locale.md), qui décrit aussi les données fictives.
+- Le SSR d'Afra, développé sur `feature/ssr`, est intégré à `main` ; son [guide](docs/guides/afra-ssr.md) et son [contrat](docs/contrat-ssr.md) restent les références de ce parcours.
+- Le REST/CSR de Khaled est intégré sur la branche de parité ; son [guide historique](docs/guides/khaled-rest-csr.md), le [contrat HTTP](docs/contrat-http.md) et le [contrat de parité en revue](docs/khaled/contrat-parite-ssr-csr.md) couvrent ce parcours.
+- Les deux parcours appliquent le [contrat métier commun](docs/contrat-metier.md) et le [guide d'installation locale](docs/guides/installation-locale.md).
 
-Les consignes de ce fichier, le guide d'équipe, les trois contrats, l'architecture, la sécurité commune et les guides de développement constituent la documentation de travail du Jalon 6. Les documents backend achevés d'Adam sont regroupés dans [docs/adam](docs/adam/) : [métier](docs/adam/metier.md), [persistance](docs/adam/persistance.md), [déploiement](docs/adam/deploiement.md) et [preuves de tests](docs/adam/tests/). Ils servent de référence pour le rapport et l'intégration, selon les besoins de chaque membre.
+Les consignes de ce fichier, le guide d'équipe, les trois contrats, l'architecture et la sécurité commune décrivent la livraison. Les guides de développement et les documents d'Adam dans [docs/adam](docs/adam/) conservent les décisions et résultats historiques. Le [dossier Jalon 7](docs/rapport/recette-jalon7.md) fait foi pour les résultats d'intégration actuels.
 
 ## Contrat, Git et validation
 
-- Le Jalon 5 étant fusionné, Afra et Khaled partent du même commit de `main` validé pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration. Branches courtes possibles.
+- Les branches historiques et les PR conservent l'attribution des contributions. Adam coordonne la revue de `feature/csr-admin-parity` et les petites corrections d'intégration.
 - Protéger `main`. Aucun push direct, force-push partagé ou refactoring sans rapport. Faire de petites PR avec périmètre, tests exécutés, résultats et revue d'un autre membre. Avant fusion de code, exécuter `clean verify`.
 - Avant de changer une signature, un type, une route, un champ, un droit ou une transition, proposer une PR de contrat dédiée. Décrire l'impact, obtenir l'accord des trois membres et coordonner les fichiers de chaque propriétaire. Mettre à jour documents, déclarations, consommateurs, tests et UML concernés. Conserver une branche stable compilable.
 - Pour chaque modification, vérifier le parcours nominal et les échecs pertinents, y compris CSRF, accès croisés, concurrence et rollback. Ne déclarer que les résultats réellement constatés.

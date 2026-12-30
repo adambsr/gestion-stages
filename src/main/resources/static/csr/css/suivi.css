@@ -1,0 +1,31 @@
+.csr-section {
+    min-width: 0;
+}
+
+.csr-texte {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.csr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.csr-formulaire {
+    margin-top: 12px;
+}
+
+.csr-formulaire textarea.form-control {
+    min-height: 90px;
+}
+
+.csr-declaration {
+    padding: 12px 0;
+}
+
+.csr-declaration + .csr-declaration {
+    border-top: 1px solid var(--trait);
+}

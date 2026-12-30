@@ -1,0 +1,39 @@
+classDiagram
+    direction LR
+    class ConfigurationJwtCsr {
+        +securiteCsr() SecurityFilterChain
+    }
+    class ConnexionCsrController {
+        +login() ConnexionResponse
+        +logout() ResponseEntity
+        +csrf() JetonCsrfResponse
+    }
+    class StageAdminRestController {
+        +creer() StageResponse
+        +affecter() StageResponse
+        +demarrer() StageResponse
+    }
+    class StageRestController {
+        +lister() List~StageResponse~
+        +consulter() StageResponse
+    }
+    class ProgressionRestController {
+        +declarer() DeclarationResponse
+        +valider() EtapeResponse
+    }
+    class StageMetierI {
+        <<interface>>
+    }
+    class FiltreJwtCsr
+    class CsrfCsr
+    class JetonsCsr
+    class MapperSuiviRest
+    ConfigurationJwtCsr --> FiltreJwtCsr
+    ConfigurationJwtCsr --> CsrfCsr
+    FiltreJwtCsr --> JetonsCsr
+    ConnexionCsrController --> JetonsCsr
+    StageAdminRestController --> StageMetierI
+    StageRestController --> StageMetierI
+    ProgressionRestController --> StageMetierI
+    StageRestController --> MapperSuiviRest
+    ProgressionRestController --> MapperSuiviRest

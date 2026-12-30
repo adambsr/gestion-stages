@@ -285,6 +285,6 @@ class StageSsrTest extends SsrTestSupport {
     void lEncadrantNAccedePasALAdministration(String suite) throws Exception {
         Scenario s = stage(true);
         mvc.perform(get(LISTE + suite.replace("{id}", s.stage().id().toString()))
-                .session(login("enseignant@example.test"))).andExpect(status().isForbidden());
+                .session(sessionSansDroit("enseignant@example.test"))).andExpect(status().isForbidden());
     }
 }

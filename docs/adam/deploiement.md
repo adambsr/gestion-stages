@@ -4,7 +4,7 @@ Le Jalon 5 livre le déploiement du backend, conformément à l'énoncé. Les pa
 
 ## Architecture
 
-Deux services Compose, app et db, sur le réseau du projet. Spring Boot contient Tomcat, Security Stateful, métier et JPA. Le navigateur accède à l'application sur localhost:8080. MariaDB écoute sur le port interne 3306, sans publication du port hôte. Le volume nommé mariadb_data conserve les fichiers de données du serveur.
+Deux services Compose, app et db, sur le réseau du projet. Le navigateur accède à Spring Boot sur `http://127.0.0.1:8080`, avec une session pour le SSR et un JWT pour le CSR. Le mode HTTP de démonstration écoute dans le conteneur et Compose publie le port uniquement sur la boucle locale de l’hôte. MariaDB écoute sur le port interne 3306. Le volume nommé mariadb_data conserve les fichiers de données du serveur.
 
 Le [diagramme de déploiement](../uml/metier-persistance/deploiement.mmd) représente les trois tiers physiques et leurs connexions. Les couches métier et persistance restent réunies dans le même JAR. Les sessions HTTP existent dans la mémoire de l'application, et les comptes/stages dans MariaDB.
 
@@ -21,7 +21,7 @@ docker compose version
 Copy-Item .env.example .env
 ```
 
-Éditer .env localement et renseigner DB_PASSWORD, MARIADB_ROOT_PASSWORD, ADMIN_EMAIL et ADMIN_PASSWORD. Choisir des mots de passe privés ; le premier administrateur requiert 8 caractères minimum et 72 octets UTF-8 maximum. Les valeurs contenant un dollar ou des espaces peuvent être écrites entre apostrophes dans le fichier Compose .env. Les variables déjà définies dans le terminal prennent priorité sur celles du fichier.
+Renseigner `DB_PASSWORD`, `MARIADB_ROOT_PASSWORD` et `GESTION_STAGES_CSR_CLE` dans `.env`. Pour une base neuve, renseigner également `ADMIN_EMAIL` et `ADMIN_PASSWORD`. Pour générer une clé, utiliser la commande du [guide d’installation locale](../guides/installation-locale.md#3-démarrer-le-backend) et conserver la même valeur entre les redémarrages. Le premier mot de passe administrateur requiert de 8 caractères à 72 octets UTF-8. Les valeurs contenant un dollar ou des espaces peuvent être écrites entre apostrophes. Les variables déjà définies dans le terminal prennent priorité sur celles du fichier.
 
 DB_USER est le compte de l'application, indépendant du compte root de MariaDB. APP_PORT vaut 8080 par défaut (modifier si occupé). DB_NAME vaut gestion_stages. Le compte root et son mot de passe ne sont transmis qu'au service db. Ne pas versionner .env, ni afficher une configuration Compose interpolée dans un rapport.
 
@@ -32,7 +32,9 @@ docker compose ps
 docker compose logs app
 ```
 
-Le contrôle de disponibilité healthcheck.sh attend MariaDB et InnoDB. depends_on avec condition service_healthy retarde l'application jusqu'à cette disponibilité. Ouvrir /login sur le port publié lorsque Spring Boot a démarré.
+Le contrôle de disponibilité healthcheck.sh attend MariaDB et InnoDB. depends_on avec condition service_healthy retarde l'application jusqu'à cette disponibilité. Ouvrir `/login` pour le SSR ou `/csr/connexion.html` pour le CSR sur le port publié.
+
+La recette Docker isolée de la branche de parité a vérifié les deux connexions, la lecture en SSR d’une entreprise créée par le CSR, puis la conservation des données MariaDB et de la révocation du JWT après redémarrage du conteneur `app`.
 
 La première initialisation des fichiers MariaDB peut durer plusieurs minutes sur Docker Desktop. La fenêtre de démarrage du contrôle de santé est de 60 secondes avec 30 tentatives espacées de cinq secondes. Vérifier l'état de db et les journaux avant de relancer app.
 
@@ -48,7 +50,7 @@ Adam utilise un nom de projet distinct, par exemple gestion-stages-jalon5-check,
 services:
   app:
     environment:
-      SPRING_PROFILES_ACTIVE: local,demo
+      SPRING_PROFILES_ACTIVE: docker,local,demo
       DB_HOST: db
       DB_PORT: "3306"
       DEMO_PASSWORD: ${DEMO_PASSWORD:?DEMO_PASSWORD obligatoire}
@@ -82,7 +84,7 @@ docker compose -p gestion-stages-jalon5-check --env-file .env.recette up -d
 
 Comparer les relevés après restart puis après down/up. Se reconnecter pour vérifier le compte, la session et CSRF. Les JSESSIONID de l'ancienne instance ne subsistent pas après redémarrage, tandis que les données MariaDB restent présentes. Pour la recette des endpoints disponibles, scripts/recette-http.py est un outil optionnel d'Adam utilisant uniquement la bibliothèque standard Python. Fournir ADMIN_EMAIL, ADMIN_PASSWORD et DEMO_PASSWORD dans l'environnement local du terminal, puis lancer `python scripts/recette-http.py --demo --url http://127.0.0.1:8080`.
 
-Pour vérifier un redémarrage sans provisioning, utiliser un second fichier privé reprenant les paramètres DB et APP_PORT sans ADMIN_EMAIL, ADMIN_PASSWORD ni DEMO_PASSWORD. Retirer aussi ces variables du terminal de démarrage. Le script HTTP reçoit ensuite les identifiants de connexion existants uniquement dans l'environnement de son propre processus.
+Pour vérifier un redémarrage sans provisioning, utiliser un second fichier privé reprenant les paramètres DB, `APP_PORT` et la même clé `GESTION_STAGES_CSR_CLE`. Retirer `ADMIN_EMAIL`, `ADMIN_PASSWORD` et `DEMO_PASSWORD` du fichier et du terminal de démarrage. Le script HTTP reçoit ensuite les identifiants de connexion existants uniquement dans l'environnement de son propre processus.
 
 La commande down seule conserve le volume. Ne pas utiliser down -v ni de prune global pour arrêter le projet. Sauvegarder les données avant toute réinitialisation explicitement décidée.
 

@@ -1,7 +1,6 @@
 package tn.iit.gestionstages.security;
 
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,7 +21,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -45,18 +43,15 @@ import tn.iit.gestionstages.metier.dto.EtudiantDonnees;
 import tn.iit.gestionstages.metier.dto.EtudiantVue;
 import tn.iit.gestionstages.metier.dto.EnseignantVue;
 import tn.iit.gestionstages.metier.enums.Role;
-import tn.iit.gestionstages.metier.exception.AccesInterditException;
 import tn.iit.gestionstages.support.MetierTestSupport;
 import tn.iit.gestionstages.web.ssr.AccueilController;
+import tn.iit.gestionstages.support.ConnexionJwtTest;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = {
-        "spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000",
-        "spring.web.resources.static-locations=classpath:/sondes-security/"
-})
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:securite;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=3000")
 @AutoConfigureMockMvc
 @Import(AuthentificationSecurityTest.RoutesTest.class)
 class AuthentificationSecurityTest extends MetierTestSupport {
@@ -68,8 +63,6 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     private static final String SONDE_ETAT = SONDE_API + "/etat";
     private static final String SONDE_REUNIONS = SONDE_API + "/reunions";
     private static final String SONDE_REUNION = SONDE_REUNIONS + "/1";
-    private static final String SONDE_CSR = "/csr/__test__/sonde.js";
-    private static final String SONDE_COMMUN = "/commun/__test__/sonde.css";
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper objectMapper;
@@ -105,16 +98,18 @@ class AuthentificationSecurityTest extends MetierTestSupport {
         MvcResult resultat = mvc.perform(post("/login").session(form.session())
                         .param("username", email).param("password", motDePasse).param("_csrf", form.token()))
                 .andExpect(status().isFound())
-                .andExpect(redirectedUrl(RoleAuthenticationSuccessHandler.destination(role))).andReturn();
+                .andExpect(redirectedUrl("/admin/stages")).andReturn();
         return (MockHttpSession) resultat.getRequest().getSession(false);
     }
 
-    private MockHttpSession login(Role role) throws Exception {
+    private MockHttpSession loginAdmin() throws Exception {
+        return login("admin@example.test", MOT_DE_PASSE, Role.ADMIN);
+    }
+
+    private ConnexionJwtTest jwt(Role role) throws Exception {
         String email = role == Role.ADMIN ? "admin@example.test" : role.name().toLowerCase() + "@example.test";
-        if (role != Role.ADMIN) {
-            compteFixture(role, email);
-        }
-        return login(email, MOT_DE_PASSE, role);
+        if (role != Role.ADMIN) compteFixture(role, email);
+        return ConnexionJwtTest.ouvrir(mvc, objectMapper, email, MOT_DE_PASSE);
     }
 
     private JsonNode session(MockHttpSession session) throws Exception {
@@ -136,19 +131,10 @@ class AuthentificationSecurityTest extends MetierTestSupport {
                 .andExpect(jsonPath("$.length()").value(4));
     }
 
-    private <T> T dansSession(MockHttpSession session, Supplier<T> travail) {
-        SecurityContextHolder.setContext((SecurityContext) session.getAttribute(CONTEXTE));
-        try {
-            return travail.get();
-        } finally {
-            deconnecter();
-        }
-    }
-
-    @ParameterizedTest
-    @EnumSource(Role.class)
-    void connexionReelleEtIdentitePersistantePourLesTroisRoles(Role role) throws Exception {
-        MockHttpSession session = login(role);
+    @Test
+    void connexionSsrConserveIdentiteAdmin() throws Exception {
+        Role role = Role.ADMIN;
+        MockHttpSession session = loginAdmin();
         JsonNode json = session(session);
         Long id = comptes.findByEmailIgnoreCase(json.get("email").asText()).orElseThrow().getId();
         assertThat(json.get("id").asLong()).isEqualTo(id);
@@ -164,7 +150,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
         assertThat(principal.getPassword()).isNull();
         assertThat(sauvegarde.getAuthentication().getCredentials()).isNull();
         mvc.perform(get("/").session(session)).andExpect(status().isFound())
-                .andExpect(redirectedUrl(RoleAuthenticationSuccessHandler.destination(role)));
+                .andExpect(redirectedUrl("/admin/stages"));
         assertThat(json.toString()).doesNotContain("motDePasse", "password", "authorities", "$2a$", "$2b$");
     }
 
@@ -173,8 +159,8 @@ class AuthentificationSecurityTest extends MetierTestSupport {
         connecter(adminId);
         EtudiantVue e = metier.ajouterEtudiant(new EtudiantDonnees("MAT", "Nom", "Prenom",
                 "etudiant@example.test", "GL3"), " mot-de-passe ");
-        MockHttpSession session = login(" ETUDIANT@EXAMPLE.TEST ", " mot-de-passe ", Role.ETUDIANT);
-        assertThat(session(session).get("id").asLong()).isEqualTo(e.compteId());
+        ConnexionJwtTest connexion = ConnexionJwtTest.ouvrir(mvc, objectMapper, " ETUDIANT@EXAMPLE.TEST ", " mot-de-passe ");
+        mvc.perform(get("/api/stages").servletPath("/api/stages").cookie(connexion.cookie())).andExpect(status().isOk());
         assertThat(users.loadUserByUsername(" ETUDIANT@EXAMPLE.TEST ").getUsername()).isEqualTo(e.email());
     }
 
@@ -184,8 +170,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
                 Arguments.of(role, SONDE_ETUDIANTS, role == Role.ADMIN),
                 Arguments.of(role, "/csr/enseignant.html", role == Role.ENSEIGNANT),
                 Arguments.of(role, "/csr/etudiant.html", role == Role.ETUDIANT),
-                Arguments.of(role, SONDE_CSR, true),
-                Arguments.of(role, SONDE_COMMUN, true),
+                Arguments.of(role, "/csr/admin/stages.html", role == Role.ADMIN),
                 Arguments.of(role, SONDE_API, role != Role.ADMIN),
                 Arguments.of(role, SONDE_ETAT, role != Role.ADMIN)));
     }
@@ -193,19 +178,21 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     @ParameterizedTest
     @MethodSource("matriceRoles")
     void chaineAppliqueLaMatriceDesRoles(Role role, String chemin, boolean autorise) throws Exception {
-        MockHttpSession session = login(role);
-        ResultActions resultat = mvc.perform(get(chemin).servletPath(chemin).session(session));
+        var requete = get(chemin).servletPath(chemin);
+        if (chemin.startsWith("/admin") && role == Role.ADMIN) requete.session(loginAdmin());
+        else requete.cookie(jwt(role).cookie());
+        ResultActions resultat = mvc.perform(requete);
         if (autorise) {
             resultat.andExpect(status().isOk());
-            if (chemin.equals("/csr/enseignant.html") || chemin.equals("/csr/etudiant.html")) {
-                // Les deux pages statiques conservent les URL exactes protegees par SecurityConfig.
-                resultat.andExpect(content().bytes(new ClassPathResource("sondes-security" + chemin)
-                        .getContentAsByteArray()));
+            if (chemin.startsWith("/csr/")) {
+                resultat.andExpect(content().contentTypeCompatibleWith("text/html"));
             } else {
                 resultat.andExpect(content().string("sonde"));
             }
         } else if (chemin.startsWith("/api/")) {
             erreur(resultat, 403, "ACCES_INTERDIT");
+        } else if (chemin.startsWith("/admin")) {
+            resultat.andExpect(redirectedUrl("http://localhost/login"));
         } else {
             resultat.andExpect(status().isForbidden());
         }
@@ -214,11 +201,11 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     @ParameterizedTest
     @EnumSource(Role.class)
     void chaineProtegeLaRouteRacineApiStagesSansControleurDeSonde(Role role) throws Exception {
-        MockHttpSession session = login(role);
+        var connexion = jwt(role);
         MockHttpServletRequest request = new MockHttpServletRequest(
                 mvc.getDispatcherServlet().getServletContext(), "GET", "/api/stages");
         request.setServletPath("/api/stages");
-        request.setSession(session);
+        request.setCookies(connexion.cookie());
         MockHttpServletResponse response = new MockHttpServletResponse();
         deconnecter();
         chaineSecurite.doFilter(request, response, (req, res) -> res.getWriter().write("sonde"));
@@ -241,11 +228,12 @@ class AuthentificationSecurityTest extends MetierTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = {"/", "/admin", "/admin/stages", "/csr/enseignant.html",
-            "/csr/etudiant.html", SONDE_CSR, SONDE_COMMUN})
+            "/csr/etudiant.html"})
     void pagesProtegeesRedirigentSansCreerDeRequeteSauvee(String chemin) throws Exception {
         MvcResult resultat = mvc.perform(get(chemin).servletPath(chemin.equals("/") ? "" : chemin))
                 .andExpect(status().isFound())
-                .andExpect(redirectedUrl("http://localhost/login")).andReturn();
+                .andExpect(redirectedUrl("http://localhost" + (chemin.startsWith("/csr") ? "/csr/connexion.html" : "/login")))
+                .andReturn();
         assertThat(resultat.getRequest().getSession(false)).isNull();
     }
 
@@ -274,20 +262,17 @@ class AuthentificationSecurityTest extends MetierTestSupport {
 
     @ParameterizedTest
     @MethodSource("mutations")
-    void mutationsExigentLeJetonDeLaBonneSession(HttpMethod methode, String chemin) throws Exception {
-        MockHttpSession session = login(Role.ENSEIGNANT);
-        JsonNode json = session(session);
-        String header = json.at("/csrf/headerName").asText();
-        String token = json.at("/csrf/token").asText();
-        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).session(session)), 403, "CSRF_INVALIDE");
-        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).session(session).header(header, "incorrect")),
-                403, "CSRF_INVALIDE");
+    void mutationsExigentLeJetonDuJwt(HttpMethod methode, String chemin) throws Exception {
+        var connexion = jwt(Role.ENSEIGNANT);
+        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).cookie(connexion.cookie())), 403, "CSRF_INVALIDE");
+        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).cookie(connexion.cookie())
+                .header(connexion.entete(), "incorrect")), 403, "CSRF_INVALIDE");
         Formulaire autre = formulaire();
-        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).session(session).header(header, autre.token())),
-                403, "CSRF_INVALIDE");
+        erreur(mvc.perform(request(methode, chemin).servletPath(chemin).cookie(connexion.cookie())
+                .header(connexion.entete(), autre.token())), 403, "CSRF_INVALIDE");
         assertThat(routes.mutations).isZero();
-        mvc.perform(request(methode, chemin).servletPath(chemin).session(session).header(header, token))
-                .andExpect(status().isOk());
+        mvc.perform(request(methode, chemin).servletPath(chemin).cookie(connexion.cookie())
+                .header(connexion.entete(), connexion.jeton())).andExpect(status().isOk());
         assertThat(routes.mutations).isEqualTo(1);
     }
 
@@ -301,8 +286,8 @@ class AuthentificationSecurityTest extends MetierTestSupport {
                 .andExpect(redirectedUrl("/admin/stages")).andReturn();
         MockHttpSession session = (MockHttpSession) resultat.getRequest().getSession(false);
         assertThat(session.getId()).isNotEqualTo(ancienId);
-        erreur(mvc.perform(post(SONDE_REUNIONS).servletPath(SONDE_REUNIONS).session(session)
-                .header("X-CSRF-TOKEN", form.token())), 403, "CSRF_INVALIDE");
+        mvc.perform(post(SONDE_ETUDIANTS).session(session).header("X-CSRF-TOKEN", form.token()))
+                .andExpect(status().isForbidden());
         JsonNode json = session(session);
         mvc.perform(post(SONDE_ETUDIANTS).session(session)
                 .header(json.at("/csrf/headerName").asText(), json.at("/csrf/token").asText()))
@@ -310,14 +295,20 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"inconnu", "incorrect", "inactif"})
+    @ValueSource(strings = {"inconnu", "incorrect", "inactif", "etudiant"})
     void echecsDeConnexionSontGeneriques(String cas) throws Exception {
         if (cas.equals("inactif")) {
             jdbc.update("update compte set actif = false where id = ?", adminId);
         }
+        if (cas.equals("etudiant")) compteFixture(Role.ETUDIANT, "etudiant@example.test");
         Formulaire form = formulaire();
+        String email = switch (cas) {
+            case "inconnu" -> "absent@example.test";
+            case "etudiant" -> "etudiant@example.test";
+            default -> "admin@example.test";
+        };
         MvcResult resultat = mvc.perform(post("/login").session(form.session())
-                        .param("username", cas.equals("inconnu") ? "absent@example.test" : "admin@example.test")
+                        .param("username", email)
                         .param("password", cas.equals("incorrect") ? "mauvais" : MOT_DE_PASSE)
                         .param("_csrf", form.token()))
                 .andExpect(status().isFound()).andExpect(redirectedUrl("/login?error")).andReturn();
@@ -334,7 +325,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
                 .param("password", MOT_DE_PASSE)).andExpect(status().isForbidden());
         mvc.perform(post("/login").session(form.session()).param("username", "admin@example.test")
                 .param("password", MOT_DE_PASSE).param("_csrf", "incorrect")).andExpect(status().isForbidden());
-        MockHttpSession session = login(Role.ADMIN);
+        MockHttpSession session = loginAdmin();
         mvc.perform(post(SONDE_ETUDIANTS).session(session)).andExpect(status().isForbidden());
         assertThat(routes.mutations).isZero();
         assertThat(session(session).get("role").asText()).isEqualTo("ADMIN");
@@ -342,7 +333,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
 
     @Test
     void deconnexionEstPostAvecCsrfEtInvalideLaSession() throws Exception {
-        MockHttpSession session = login(Role.ETUDIANT);
+        MockHttpSession session = loginAdmin();
         String ancienId = session.getId();
         SecurityContext ancienContexte = (SecurityContext) session.getAttribute(CONTEXTE);
         mvc.perform(get("/logout").session(session)).andExpect(status().isForbidden());
@@ -359,94 +350,71 @@ class AuthentificationSecurityTest extends MetierTestSupport {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Vous êtes déconnecté.")));
     }
 
-    static Stream<Arguments> sessionsInvalides() {
-        return Stream.of("desactivation", "suppression", "role").flatMap(action -> Stream.of(
-                Arguments.of(action, "/api/session", HttpMethod.GET),
-                Arguments.of(action, "/csr/etudiant.html", HttpMethod.GET),
-                Arguments.of(action, SONDE_REUNIONS, HttpMethod.POST)));
-    }
-
     @ParameterizedTest
-    @MethodSource("sessionsInvalides")
-    void compteModifieInvalideLaSessionAvantCsrf(String action, String chemin, HttpMethod methode) throws Exception {
-        connecter(adminId);
-        EtudiantVue e = ajouterEtudiant("session");
-        MockHttpSession session = login(e.email(), MOT_DE_PASSE, Role.ETUDIANT);
+    @ValueSource(strings = {"desactivation", "suppression", "role"})
+    void compteModifieInvalideLaSessionAdmin(String action) throws Exception {
+        MockHttpSession session = loginAdmin();
         SecurityContext ancienContexte = (SecurityContext) session.getAttribute(CONTEXTE);
-        connecter(adminId);
-        if (action.equals("desactivation")) {
-            metier.definirActivationCompte(e.compteId(), false);
-        } else if (action.equals("suppression")) {
-            metier.supprimerEtudiant(e.id());
-        } else {
-            jdbc.update("update compte set role = 'ADMIN' where id = ?", e.compteId());
+        switch (action) {
+            case "desactivation" -> jdbc.update("update compte set actif = false where id = ?", adminId);
+            case "suppression" -> jdbc.update("delete from compte where id = ?", adminId);
+            case "role" -> jdbc.update("update compte set role = 'ETUDIANT' where id = ?", adminId);
+            default -> throw new IllegalArgumentException(action);
         }
-        deconnecter();
-        ResultActions resultat = mvc.perform(request(methode, chemin).servletPath(chemin).session(session));
-        if (chemin.startsWith("/api/")) {
-            erreur(resultat, 401, "NON_AUTHENTIFIE");
-        } else {
-            resultat.andExpect(status().isFound()).andExpect(redirectedUrl("http://localhost/login"));
-        }
+        erreur(mvc.perform(get("/api/session").servletPath("/api/session").session(session)), 401, "NON_AUTHENTIFIE");
         assertThat(session.isInvalid()).isTrue();
         assertThat(ancienContexte.getAuthentication()).isNull();
-        assertThat(routes.mutations).isZero();
     }
 
     @Test
     void modificationEmailConserveIdentiteEtSession() throws Exception {
-        connecter(adminId);
-        EtudiantVue e = ajouterEtudiant("identite");
-        MockHttpSession session = login(e.email(), MOT_DE_PASSE, Role.ETUDIANT);
-        connecter(adminId);
-        metier.modifierEtudiant(e.id(), new EtudiantDonnees(e.matricule(), e.nom(), e.prenom(),
-                "nouveau@example.test", e.classe()));
+        MockHttpSession session = loginAdmin();
+        jdbc.update("update compte set email = 'nouveau@example.test' where id = ?", adminId);
         JsonNode json = session(session);
-        assertThat(json.get("id").asLong()).isEqualTo(e.compteId());
+        assertThat(json.get("id").asLong()).isEqualTo(adminId);
         assertThat(json.get("email").asText()).isEqualTo("nouveau@example.test");
         assertThat(session.isInvalid()).isFalse();
     }
 
     @Test
-    void sessionsReellesConserventLesControlesMetierEtLaReaffectation() throws Exception {
+    void jwtReelsConserventLesControlesMetierEtLaReaffectation() throws Exception {
         Scenario s = scenario(true);
         EnseignantVue nouveau = ajouterEnseignant("nouveau");
         EtudiantVue autre = ajouterEtudiant("autre");
-        MockHttpSession ancien = login(s.enseignant().email(), MOT_DE_PASSE, Role.ENSEIGNANT);
-        MockHttpSession suivant = login(nouveau.email(), MOT_DE_PASSE, Role.ENSEIGNANT);
-        MockHttpSession proprietaire = login(s.etudiant().email(), MOT_DE_PASSE, Role.ETUDIANT);
-        MockHttpSession etranger = login(autre.email(), MOT_DE_PASSE, Role.ETUDIANT);
-        assertThat(dansSession(ancien, () -> metier.consulterStage(s.stage().id())).id()).isEqualTo(s.stage().id());
-        assertThatThrownBy(() -> dansSession(etranger, () -> metier.consulterStage(s.stage().id())))
-                .isInstanceOf(AccesInterditException.class);
+        var ancien = ConnexionJwtTest.ouvrir(mvc, objectMapper, s.enseignant().email(), MOT_DE_PASSE);
+        var suivant = ConnexionJwtTest.ouvrir(mvc, objectMapper, nouveau.email(), MOT_DE_PASSE);
+        var proprietaire = ConnexionJwtTest.ouvrir(mvc, objectMapper, s.etudiant().email(), MOT_DE_PASSE);
+        var etranger = ConnexionJwtTest.ouvrir(mvc, objectMapper, autre.email(), MOT_DE_PASSE);
+        String chemin = "/api/stages/" + s.stage().id();
+        mvc.perform(get(chemin).servletPath(chemin).cookie(ancien.cookie())).andExpect(status().isOk());
+        erreur(mvc.perform(get(chemin).servletPath(chemin).cookie(etranger.cookie())), 403, "ACCES_INTERDIT");
         connecter(adminId);
         metier.affecterEncadrant(s.stage().id(), nouveau.id());
         deconnecter();
-        assertThatThrownBy(() -> dansSession(ancien, () -> metier.consulterStage(s.stage().id())))
-                .isInstanceOf(AccesInterditException.class);
-        assertThat(dansSession(suivant, () -> metier.consulterStage(s.stage().id())).enseignantId()).isEqualTo(nouveau.id());
-        assertThat(dansSession(proprietaire, () -> metier.consulterStage(s.stage().id())).etudiantId())
-                .isEqualTo(s.etudiant().id());
-        // L'ancien encadrant reste authentifie, seuls ses droits sur ce stage sont retires.
-        assertThat(session(ancien).get("role").asText()).isEqualTo("ENSEIGNANT");
+        erreur(mvc.perform(get(chemin).servletPath(chemin).cookie(ancien.cookie())), 403, "ACCES_INTERDIT");
+        mvc.perform(get(chemin).servletPath(chemin).cookie(suivant.cookie()))
+                .andExpect(jsonPath("$.enseignantId").value(nouveau.id()));
+        mvc.perform(get(chemin).servletPath(chemin).cookie(proprietaire.cookie()))
+                .andExpect(jsonPath("$.etudiantId").value(s.etudiant().id()));
     }
 
     @Test
     void annotationsDeMethodeProtegentLesEntreesHttpSansChangerLeMetier() throws Exception {
         assertThatThrownBy(accueil::accueil).isInstanceOf(AuthenticationException.class);
-        MockHttpSession session = login(Role.ETUDIANT);
-        assertThatThrownBy(() -> dansSession(session, accueil::administration)).isInstanceOf(AccessDeniedException.class);
+        connecter(compteFixture(Role.ETUDIANT, "etudiant-methode@example.test"));
+        assertThatThrownBy(accueil::administration).isInstanceOf(AccessDeniedException.class);
+        deconnecter();
         assertThat(context.getBeansOfType(InitialisationAdministrateur.class)).isEmpty();
     }
 
     @Test
-    void navigationAdminEtChainesPartageesRestentUniques() throws Exception {
-        MockHttpSession admin = login(Role.ADMIN);
+    void navigationAdminEtFournisseurPartageRestentUniques() throws Exception {
+        MockHttpSession admin = loginAdmin();
         mvc.perform(get("/admin").session(admin)).andExpect(status().isFound())
                 .andExpect(redirectedUrl("/admin/stages"));
-        MockHttpSession etudiant = login(Role.ETUDIANT);
-        mvc.perform(get("/admin").session(etudiant)).andExpect(status().isForbidden());
-        assertThat(context.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).hasSize(1);
+        var etudiant = jwt(Role.ETUDIANT);
+        mvc.perform(get("/admin").cookie(etudiant.cookie())).andExpect(redirectedUrl("http://localhost/login"));
+        assertThat(context.getBeansOfType(org.springframework.security.web.SecurityFilterChain.class)).hasSize(2);
         assertThat(context.getBeansOfType(org.springframework.security.core.userdetails.UserDetailsService.class))
                 .hasSize(1).containsValue(users);
         assertThat(context.getBeansOfType(org.springframework.security.crypto.password.PasswordEncoder.class))
@@ -505,7 +473,7 @@ class AuthentificationSecurityTest extends MetierTestSupport {
     static class RoutesTest {
         private int mutations;
 
-        @GetMapping({SONDE_ADMIN, SONDE_ETUDIANTS, SONDE_CSR, SONDE_COMMUN, SONDE_API, SONDE_ETAT})
+        @GetMapping({SONDE_ADMIN, SONDE_ETUDIANTS, SONDE_API, SONDE_ETAT})
         String lecture() {
             return "sonde";
         }

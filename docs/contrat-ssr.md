@@ -10,17 +10,15 @@ Les contrôleurs `@Controller` résident dans `tn.iit.gestionstages.web.ssr`, le
 |---|---|
 | GET `/login` | Public, `AccueilController` retourne `login`. Lire `param.error` et `param.logout` pour les messages. |
 | POST `/login` | Formulaire URL-encodé, `username` contient l'e-mail, `password` et `_csrf`. Spring Security authentifie. Échec générique vers `/login?error`. |
-| GET `/` | Authentifié. Utiliser `consulterMonCompte()` pour la redirection par rôle, mêmes destinations qu'après connexion. |
+| GET `/` | Authentifié. Rediriger l’administrateur vers `/admin/stages`. |
 | GET `/admin` | ADMIN, redirection vers `/admin/stages`. |
-| GET `/csr/enseignant.html` | ENSEIGNANT, page statique de Khaled. |
-| GET `/csr/etudiant.html` | ETUDIANT, page statique de Khaled. |
 | POST `/logout` | Formulaire avec `_csrf`, invalidation de session par Spring Security, redirection vers `/login?logout`. |
 
-Les destinations après connexion sont `/admin/stages`, `/csr/enseignant.html` et `/csr/etudiant.html` respectivement pour ADMIN, ENSEIGNANT et ETUDIANT. Toutes les routes `/admin/**` exigent ADMIN. Un visiteur anonyme d'une page protégée est redirigé vers `/login`. L'API suit ses propres règles JSON.
+Le formulaire SSR accepte uniquement ADMIN et redirige vers `/admin/stages`. La [connexion CSR](khaled/contrat-parite-ssr-csr.md) utilise son propre formulaire et son propre JWT. Toutes les routes `/admin/**` exigent ADMIN. Un visiteur anonyme d'une page SSR protégée est redirigé vers `/login`. L'API suit ses propres règles JSON.
 
 ## Pages et formulaires
 
-- `layout.html` fournit le titre, la navigation et le pied de page. Chaque page d'administration utilise `layout:decorate="~{layout}"` et `layout:fragment="content"`. Ranger les fragments sous `templates/fragments/`, le CSS commun sous `static/commun/css/` et les ressources SSR sous `static/ssr/`.
+- `layout.html` fournit le titre, la navigation et le pied de page. Chaque page d'administration utilise `layout:decorate="~{layout}"` et `layout:fragment="content"`. Ranger les fragments sous `templates/fragments/` ; Bootstrap et le thème commun sont sous `static/commun/css/`.
 - Employer `th:each` pour les listes, `th:text` pour les données, `th:object`, `th:field` et `th:errors` pour les formulaires. Présenter explicitement les listes vides. Utiliser POST avec `th:action` et vérifier le champ CSRF généré. Demander confirmation avant suppression.
 - Chaque formulaire accepte seulement les champs ci-dessous. `@Valid @ModelAttribute` est immédiatement suivi de `BindingResult`. Restreindre la liaison avec `@InitBinder`. Dates ISO `yyyy-MM-dd`, identifiants `Long` positifs, mots de passe jamais réaffichés. Utiliser `messages.properties` pour les erreurs de conversion.
 - Utiliser `mode` valant `creation` ou `modification`, et `id` du chemin dans le modèle en édition. L'URL détermine la cible. Aucun champ de rôle, auteur, état ou identifiant de cible modifiable. Convertir les formulaires en types `*Donnees`.

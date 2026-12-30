@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.test.context.TestSecurityContextHolder;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,6 +33,16 @@ abstract class SsrTestSupport extends MetierTestSupport {
     protected void deconnecter() {
         TestSecurityContextHolder.clearContext();
         SecurityContextHolder.clearContext();
+    }
+
+    protected MockHttpSession sessionSansDroit(String email) {
+        deconnecter();
+        connecter(comptes.findByEmailIgnoreCase(email).orElseThrow().getId());
+        var session = new MockHttpSession();
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                SecurityContextHolder.getContext());
+        deconnecter();
+        return session;
     }
 
     protected MockHttpSession login(String email) throws Exception {

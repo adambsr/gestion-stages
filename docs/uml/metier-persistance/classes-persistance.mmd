@@ -73,6 +73,10 @@ classDiagram
         EtatStage ancienEtat
         EtatStage nouvelEtat
     }
+    class RevocationCsr {
+        String id
+        long expiration
+    }
     Etudiant "0..1" --> "1" Compte : compte
     Enseignant "0..1" --> "1" Compte : compte
     Stage "0..*" --> "1" Etudiant : etudiant
@@ -92,5 +96,6 @@ classDiagram
     HistoriqueStage "0..*" --> "1" Stage : stage
     HistoriqueStage "0..*" --> "1" Compte : auteur
     HistoriqueStage "0..*" --> "0..1" Enseignant : encadrantAffecte
-    note for Stage "Trois etapes creees par le futur metier. Un seul stage non termine par etudiant."
-    note for Compte "Un seul profil conforme au role. Aucun profil pour ADMIN. Garantie du futur metier."
+    note for Stage "Trois étapes créées par le métier. Un seul stage non terminé par étudiant."
+    note for Compte "Un seul profil conforme au rôle. Aucun profil pour ADMIN."
+    note for RevocationCsr "Identifiant de JWT révoqué conservé jusqu'à expiration."

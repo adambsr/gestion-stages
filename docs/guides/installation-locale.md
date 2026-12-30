@@ -52,10 +52,15 @@ $env:DB_USER = "gestion_stages_app"
 $env:DB_PASSWORD = (Get-Credential -UserName $env:DB_USER -Message "MariaDB locale").GetNetworkCredential().Password
 $env:ADMIN_EMAIL = "admin@example.test"
 $env:ADMIN_PASSWORD = (Get-Credential -UserName $env:ADMIN_EMAIL -Message "Administrateur applicatif").GetNetworkCredential().Password
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+$cleCsrLocale = New-Object byte[] 32
+$generateurCsr = [Security.Cryptography.RandomNumberGenerator]::Create()
+$generateurCsr.GetBytes($cleCsrLocale)
+$generateurCsr.Dispose()
+$env:GESTION_STAGES_CSR_CLE = [Convert]::ToBase64String($cleCsrLocale)
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --gestion-stages.csr.http-local=true"
 ```
 
-Attendre le démarrage Spring Boot, puis ouvrir [http://localhost:8080/login](http://localhost:8080/login). Se connecter avec l'administrateur applicatif. Le formulaire et la session existent déjà. Une redirection vers /admin/stages peut donner 404 jusqu'à ce qu'Afra livre cette page. Dans ce cas, ouvrir /api/session dans le même navigateur pour vérifier l'identité authentifiée. Le jeton CSRF de cette réponse est privé et temporaire.
+En SSR, ouvrir [la connexion administrateur](http://127.0.0.1:8080/login). Pour le CSR, ouvrir [sa connexion dédiée](http://127.0.0.1:8080/csr/connexion.html) avec un compte administrateur, enseignant ou étudiant.
 
 Arrêter avec Ctrl+C. Au redémarrage, Hibernate conserve les données et l'initialiseur ne modifie pas un administrateur existant. ADMIN_EMAIL et ADMIN_PASSWORD ne sont requis que si aucun ADMIN n'existe. Fermer le terminal pour libérer les variables. Le Wrapper ne charge pas automatiquement les fichiers .env.
 
@@ -76,7 +81,7 @@ $env:DB_NAME = "gestion_stages_demo"
 $env:DB_USER = "gestion_stages_demo"
 $env:DB_PASSWORD = (Get-Credential -UserName $env:DB_USER -Message "MariaDB demo").GetNetworkCredential().Password
 $env:DEMO_PASSWORD = (Get-Credential -UserName "demo" -Message "Mot de passe des profils fictifs").GetNetworkCredential().Password
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,demo"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local,demo" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --gestion-stages.csr.http-local=true"
 ```
 
 Les comptes sont créés via le vrai métier, BCrypt compris. Le scénario fournit deux étudiants, deux enseignants, une entreprise, deux stages en cours distincts et un stage historique terminé. Le stage courant d'Amine possède deux révisions de la première étape, une réunion, une recommandation et un livrable.
@@ -102,7 +107,7 @@ Le profil demo n'initialise qu'une base dédiée vide après création de son ad
 | Unknown database | Créer la base exacte, vérifier DB_NAME. |
 | Initialisation administrateur impossible | Variables ADMIN_* valides sur la première exécution, absence d'e-mail déjà attribué à un autre compte. |
 | Port 8080 occupé | Arrêter son autre instance ou utiliser `--server.port=8081` via `-Dspring-boot.run.arguments=--server.port=8081`. |
-| 404 après login | Route métier encore à développer ; vérifier /api/session. |
+| Démarrage refusé pour la clé CSR | Renseigner `GESTION_STAGES_CSR_CLE` dans le terminal de lancement. |
 | 401 API | Se reconnecter. |
 | 403 API | Vérifier le rôle, le périmètre du stage ou le jeton CSRF selon le code. |
 

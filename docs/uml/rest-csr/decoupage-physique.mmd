@@ -1,0 +1,36 @@
+---
+title: Partie 2 — Découpage physique CSR
+---
+flowchart TB
+    subgraph Client["Niveau 1 — Navigateur"]
+        Interface["Pages HTML et CSS statiques<br/>Administration et suivi"]
+        ClientApi["Modules JavaScript<br/>appels fetch et mise à jour du DOM"]
+        Interface <-->|"Événements et rendu"| ClientApi
+    end
+
+    subgraph Serveur["Niveau 2 — Une application Spring Boot / Tomcat"]
+        Securite["Chaîne Spring Security CSR<br/>JWT en cookie HttpOnly et contrôle CSRF"]
+        Ressources["Ressources statiques<br/>Pages et modules sous /csr/"]
+        Styles["Styles partagés<br/>/commun/css/"]
+        Auth["Authentification CSR<br/>/api/auth/csr/*"]
+        Rest["Contrôleurs REST et DTO<br/>/api/admin/* et /api/stages/*"]
+        Comptes["Authentification des comptes<br/>Fournisseur DAO et BCrypt"]
+        Metier["Métier partagé<br/>StageMetierI"]
+        Jpa["Persistance<br/>Spring Data JPA / JDBC"]
+
+        Securite -->|"Connexion, CSRF et déconnexion"| Auth
+        Securite -->|"Requêtes métier autorisées"| Rest
+        Securite <-->|"Pages et assets CSR"| Ressources
+        Auth -->|"Vérification des identifiants"| Comptes
+        Auth -->|"Révocation à la déconnexion"| Jpa
+        Comptes --> Jpa
+        Rest -->|"Appels Java"| Metier
+        Metier --> Jpa
+    end
+
+    Db[("Niveau 3 — MariaDB<br/>Référentiels, stages, suivi et révocations")]
+
+    Interface <-->|"HTTP — pages et assets CSR"| Securite
+    Interface <-->|"HTTP — feuilles de style communes"| Styles
+    ClientApi <-->|"HTTP — requêtes fetch et réponses JSON<br/>Cookie JWT, en-tête CSRF sur les écritures"| Securite
+    Jpa <-->|"JDBC"| Db

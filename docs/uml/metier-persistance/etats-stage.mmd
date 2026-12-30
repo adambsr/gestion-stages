@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> PLANIFIE: création du stage et des trois étapes
+    PLANIFIE --> EN_COURS: encadrant affecté, démarrage par ADMIN
+    PLANIFIE --> [*]: suppression autorisée
+    EN_COURS --> TERMINE: validation de la troisième étape
+    TERMINE --> [*]
+    note right of EN_COURS
+      Étape : A_FAIRE → SOUMISE → VALIDEE.
+      Une révision conserve les versions.
+    end note

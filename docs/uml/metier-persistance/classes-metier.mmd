@@ -1,0 +1,44 @@
+classDiagram
+    direction LR
+    class StageMetierI {
+        <<interface>>
+        +creerStage(StageDonnees) StageVue
+        +affecterEncadrant(Long, Long) StageVue
+        +demarrerStage(Long) StageVue
+        +declarerAvancement(Long, Long, AvancementDonnees) DeclarationVue
+        +validerEtape(Long, Long, Long) EtapeVue
+        +consulterHistorique(Long) List~HistoriqueVue~
+        +consulterStatistiques() StatistiquesStages
+    }
+    class StageMetierImpl {
+        <<service>>
+    }
+    class ActeurCourant {
+        +compte() Compte
+    }
+    class StageRepository {
+        <<JpaRepository>>
+    }
+    class EtapeProgressionRepository {
+        <<JpaRepository>>
+    }
+    class DeclarationAvancementRepository {
+        <<JpaRepository>>
+    }
+    class HistoriqueStageRepository {
+        <<JpaRepository>>
+    }
+    class StageDonnees
+    class StageVue
+    class EtapeVue
+    class DeclarationVue
+    StageMetierImpl ..|> StageMetierI
+    StageMetierImpl --> ActeurCourant
+    StageMetierImpl --> StageRepository
+    StageMetierImpl --> EtapeProgressionRepository
+    StageMetierImpl --> DeclarationAvancementRepository
+    StageMetierImpl --> HistoriqueStageRepository
+    StageMetierI ..> StageDonnees
+    StageMetierI ..> StageVue
+    StageMetierI ..> EtapeVue
+    StageMetierI ..> DeclarationVue
