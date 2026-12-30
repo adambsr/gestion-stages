@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -33,8 +34,11 @@ class ConfigurationJwtCsr {
     ConfigurationJwtCsr(Environment environnement) {
         httpLocal = environnement.getProperty("gestion-stages.csr.http-local", Boolean.class, false);
         String adresse = environnement.getProperty("server.address", "");
-        if (httpLocal && !Set.of("127.0.0.1", "::1").contains(adresse)) {
-            throw new IllegalStateException("Le mode HTTP CSR exige une adresse de boucle locale.");
+        boolean boucleLocale = Set.of("127.0.0.1", "::1").contains(adresse);
+        // Compose écoute dans le conteneur et publie le port sur la boucle locale de l'hôte.
+        boolean conteneurLocal = "0.0.0.0".equals(adresse) && environnement.acceptsProfiles(Profiles.of("docker"));
+        if (httpLocal && !boucleLocale && !conteneurLocal) {
+            throw new IllegalStateException("Le mode HTTP CSR exige une adresse de boucle locale ou le profil Docker local.");
         }
     }
 
