@@ -1,13 +1,18 @@
 classDiagram
     direction LR
     class AccueilController {
-        +login() accueil() administration()
+        +login() String
+        +accueil() String
+        +administration() String
     }
     class StageController {
-        +liste() nouveau() ajouter()
-        +detail() modifier() enregistrer()
-        +supprimer() affectation() affecter()
-        +demarrer() etat() historique()
+        +liste() String
+        +ajouter() String
+        +detail() String
+        +affecter() String
+        +demarrer() String
+        +etat() String
+        +historique() String
     }
     class EtudiantController {
         +liste() nouveau() ajouter()
@@ -65,5 +70,4 @@ classDiagram
     EntrepriseController --> StageMetierI
     CompteController --> StageMetierI
     StatistiqueController --> StageMetierI
-    AccueilController --> StageMetierI
     CompteConnecteAdvice --> StageMetierI

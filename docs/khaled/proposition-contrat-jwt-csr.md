@@ -1,6 +1,6 @@
 # Proposition de contrat — Authentification SSR par session et CSR par JWT
 
-**Historique** — Le [contrat de parité](contrat-parite-ssr-csr.md) reprend et étend cette proposition.
+**Historique, non normatif** — Le [contrat de parité](contrat-parite-ssr-csr.md) reprend et étend cette proposition. Les descriptions de prototype en mémoire ci-dessous ne décrivent pas la livraison actuelle ; consulter [Security](../security.md) pour l'implémentation intégrée.
 
 **Statut initial** — Proposition pour une PR de contrat dédiée. Validation attendue d’Afra Kout, d’Ahmed Adam Boussarsar et de Khaled Cherif avant modification des [contrats HTTP](../contrat-http.md), [SSR](../contrat-ssr.md) et [Security](../security.md).
 

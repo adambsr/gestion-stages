@@ -1,0 +1,25 @@
+flowchart LR
+    Navigateur["Navigateur SSR / CSR"]
+    subgraph Application["tn.iit.gestionstages — application Spring Boot"]
+        SSR["web.ssr<br/>MVC, formulaires, session"]
+        REST["web.rest<br/>API, DTO, JWT"]
+        SEC["security / config<br/>identité et configuration"]
+        CONTRAT["metier.StageMetierI<br/>contrat commun"]
+        SERVICE["metier.impl<br/>règles et transactions"]
+        DTO["metier.dto / enums / exception"]
+        REPO["repository<br/>JpaRepository"]
+        MODEL["model<br/>entités JPA"]
+    end
+    DB[("MariaDB")]
+    Navigateur --> SSR
+    Navigateur --> REST
+    SSR --> CONTRAT
+    REST --> CONTRAT
+    SSR --> SEC
+    REST --> SEC
+    CONTRAT --> DTO
+    SERVICE -. implémente .-> CONTRAT
+    SERVICE --> REPO
+    SERVICE --> MODEL
+    REPO --> MODEL
+    REPO --> DB

@@ -1,5 +1,7 @@
 # Recette de l’API REST de suivi — prototype historique
 
+**Archive du Jalon 6.** Les commandes `csr-jwt-local`, les révocations en mémoire et le résultat 391/77 ci-dessous décrivent l'ancien prototype, pas la branche intégrée. Pour la livraison actuelle, consulter la [recette Jalon 7](../../rapport/recette-jalon7.md), lancer le profil `local` avec la clé `GESTION_STAGES_CSR_CLE`, et exécuter `node --test src/test/js/csr-api.test.mjs` sous Node 24.
+
 Cette page conserve la recette historique du 27 décembre 2026. Pour le lancement actuel, utiliser le [guide d’installation](../../guides/installation-locale.md) et le [contrat de parité](../contrat-parite-ssr-csr.md).
 
 Sur `feature/csr-admin-parity`, la recette HTTP du 30 décembre 2026 a utilisé un serveur embarqué et une base H2 isolée. Elle a couvert la connexion des trois rôles en JWT, la création et l’affectation en CSR, la modification en SSR et la relecture via REST. Les trois validations ont clôturé le stage après le refus d’une déclaration dépassée.

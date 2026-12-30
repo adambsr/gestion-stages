@@ -2,7 +2,7 @@
 
 [Guide d'équipe](../Repartition_et_Contrat_SpringBoot.md) · [Métier](contrat-metier.md) · [SSR](contrat-ssr.md) · [REST et CSR](contrat-http.md)
 
-**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 et 2 fournissent le socle Maven, le Wrapper, les contrats Java, les entités, repositories et le mapping de lecture. Le Jalon 3 ajoute les 41 opérations de StageMetierImpl, les transactions, le suivi et les droits métier décrits dans la [documentation métier](adam/metier.md). Le Jalon 4 fournit l'[authentification Stateful](security.md), avec login et session minimaux. Le Jalon 5 couvre la [recette native et Docker](adam/tests/integration.md) et le transfert vers les couches web.
+**Responsable — Ahmed Adam Boussarsar.** Les Jalons 1 à 5 ont livré le socle, les 41 opérations métier, la persistance, la sécurité initiale et Docker. Le Jalon 6 a livré le SSR, puis la branche de parité a ajouté le REST/CSR et séparé l'[authentification par session SSR et JWT CSR](security.md). Les résultats historiques sont dans [Jalon 5](adam/tests/integration.md) ; la [recette Jalon 7](rapport/recette-jalon7.md) décrit la vérification intégrée.
 
 ## Choix issus des TP
 
@@ -14,7 +14,7 @@ Les chemins de référence partent de `TPs/` à côté du projet. Les sources de
 | `jpa-spring-data-spring-boot/src/main/java/spring/jpa/repository/ProduitRepository.java` et les variantes `relations` | `JpaRepository`, requêtes dérivées, JPQL et associations explicites. Les profils distincts justifient une association simple avec le compte. |
 | `jpa-springboot-Thymeleaf6/src/main/resources/templates/layout.html` et `jpa-springboot-Thymeleaf7/src/main/java/spring/jpa/controller/ProduitController.java` | Layout, formulaires, validation Jakarta et modèles nommés. Remplacer l'accès direct aux repositories par le contrat du cours. |
 | `jpa-springboot-ServiceWeb-REST/src/main/java/spring/jpa/controller/ProduitRESTController.java`, `client-rest-java` et les deux clients PHP | Réutiliser les verbes et les échanges JSON. L'énoncé exige des DTO et laisse le client au choix. JavaScript avec `fetch` permet de tout héberger dans le JAR. |
-| `jpa-spring-boot-ServiceWeb-REST-Security-Partie-01-Stateful/src/main/java/spring/jpa/SecurityConfig.java` et le README de `Partie-02-Stateless` | La session permet aux deux interfaces de partager la connexion. Le TP JWT ne couvre pas le formulaire Thymeleaf. Conserver CSRF et hacher les mots de passe. |
+| `jpa-spring-boot-ServiceWeb-REST-Security-Partie-01-Stateful` et `Partie-02-Stateless` | Deux chaînes Security : session et CSRF de formulaire pour SSR, JWT en cookie et CSRF lié au jeton pour CSR. Les deux réutilisent le compte BCrypt et les contrôles métier. |
 
 Les POM de JPA et Thymeleaf 2–3 divergent des sept projets Thymeleaf 4–7, REST et Security. Ces sept projets convergent sur Java 17, Spring Boot 3.3.13, MariaDB et Maven 3.9.16. La version du cours est une cible académique à réévaluer avant exposition publique. Les rapports Surefire copiés entre TP ne constituent pas des résultats du projet.
 
@@ -24,11 +24,11 @@ Les POM de JPA et Thymeleaf 2–3 divergent des sept projets Thymeleaf 4–7, RE
 - Si Initializr ne propose plus ce parent, utiliser un squelette minimal stable puis aligner parent, starters, imports des tests et propriétés sur les TP Boot 3.3.13 avant compilation. Vérifier le POM à trois. Préserver les documents existants et éviter un second répertoire Maven imbriqué.
 - Conserver `mvnw`, `mvnw.cmd` et `.mvn/wrapper/maven-wrapper.properties`. Wrapper 3.3.4, `distributionType=only-script`, Maven 3.9.16. Le premier lancement peut télécharger Maven et des dépendances, dont `spring-security-test` absent du cache observé.
 - Starters `org.springframework.boot:spring-boot-starter-` avec les suffixes `web`, `data-jpa`, `thymeleaf`, `validation` et `security`. Ajouter `nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:3.4.0` et `org.mariadb.jdbc:mariadb-java-client` en runtime pour le pilote. Portée test pour `spring-boot-starter-test`, `org.springframework.security:spring-security-test` et `com.h2database:h2`. Laisser le parent gérer les versions sauf le Layout Dialect.
-- Aucun besoin V1 de JWT, CORS, XML, framework JS, DevTools, Lombok, MapStruct ou outil de migration. Toute modification de ces choix passe par la revue du contrat.
+- La parité CSR a ajouté `spring-security-oauth2-jose` pour signer et valider les JWT. Aucun besoin de CORS, XML, framework JS, DevTools, Lombok, MapStruct ou outil de migration. Toute autre évolution de ces choix passe par la revue du contrat.
 
 ## Découpage logique et physique
 
-`Navigateur → MVC → StageMetierI → StageMetierImpl → repositories → JPA → MariaDB`. En SSR, MVC fournit le modèle que Thymeleaf transforme en HTML. En CSR, le navigateur charge une page statique, appelle `/api/**` et met à jour le DOM avec les données JSON issues du même service. Les deux adaptateurs partagent le détail, l'état et l'historique.
+`Navigateur → MVC ou REST → StageMetierI → StageMetierImpl → repositories → JPA → MariaDB`. En SSR, MVC fournit le modèle que Thymeleaf transforme en HTML. En CSR, le navigateur charge une page statique, appelle `/api/**` et met à jour le DOM avec les données JSON issues du même service. Les deux adaptateurs partagent les référentiels administratifs, le détail, l'état, l'historique et les statistiques. Voir les [diagrammes UML](uml/README.md).
 
 Trois tiers physiques — navigateur, serveur Spring Boot avec Tomcat embarqué sur le port 8080, MariaDB sur le port 3306 via JDBC. Ils peuvent cohabiter en local. Pour la démonstration, seuls l'application et le serveur de données sont conteneurisés. Le navigateur accède uniquement à l'application.
 

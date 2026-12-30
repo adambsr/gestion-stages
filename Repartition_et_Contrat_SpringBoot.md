@@ -3,7 +3,7 @@
 **Guide de répartition et de validation V1**  
 IIT — Université Nord Américaine Privée · Architectures logicielles évoluées, Framework Spring · Mohamed Zayani
 
-**État — Contrats approuvés, Jalon 6 autorisé.** Adam a confirmé que les Jalons 0 à 5 sont terminés, vérifiés et fusionnés dans `main`. Afra et Khaled peuvent développer indépendamment leurs interfaces sur `feature/ssr` et `feature/rest-csr`, avec le backend réel. Les cases et positions individuelles ci-dessous conservent la trace de la grille de revue initiale, sans créer de signatures attribuées aux collègues. Le périmètre métier et les contrats V1 restent inchangés. Voir les [résultats d'intégration](docs/adam/tests/integration.md).
+**État — Jalon 7 en cours sur `feature/csr-admin-parity`.** Les Jalons 0 à 5 sont dans `main`; le SSR d'Afra y a été fusionné. La branche courante intègre les parcours REST/CSR et la parité d'administration. La proposition JWT/parité a été implémentée avant que l'accord formel à trois soit consigné : sa revue sur la révision finale reste une condition de fusion. Les cases et positions individuelles ci-dessous conservent la trace initiale, sans signatures attribuées aux collègues. Voir la [recette finale](docs/rapport/recette-jalon7.md).
 
 ## Lecture et validation
 
@@ -27,7 +27,7 @@ Adam a retenu un nouveau dépôt sous `GestionStages/`, un seul stage non termin
 - [ ] Accepter les libellés et l'ordre obligatoire des trois étapes, les révisions et la clôture.
 - [ ] Relire les routes SSR, les formulaires et les noms des attributs du modèle.
 - [ ] Relire les routes REST, les DTO et les exemples JSON de succès et d'échec.
-- [ ] Confirmer la session commune, la protection CSRF et le contrôle d'accès dans le service.
+- [ ] Confirmer la session SSR, le JWT/CSRF CSR indépendants et le contrôle d'accès dans le service.
 - [ ] Valider les versions, packages, POM cible et profils. Vérifier les JDK et la solution locale sans conteneur pour Afra.
 - [ ] Valider le processus Git, le plan de tests et les contributions au rapport et à la vidéo. Adam assure seul Docker.
 
@@ -45,15 +45,15 @@ Les pages 1 et 2 de l'énoncé imposent une application Spring Boot modulaire av
 
 | Exigences fonctionnelles de la page 2 | Parcours proposé | Preuve de recette |
 |---|---|---|
-| Administrateur — gérer les étudiants, enseignants et entreprises | CRUD SSR | Créer, consulter, modifier et tester les suppressions autorisées ou refusées. |
-| Administrateur — affecter un enseignant à un étudiant | Affectation SSR sur le stage de l'étudiant | Vérifier le nouvel encadrant dans les deux interfaces. |
-| Administrateur — consulter stages et statistiques | Liste, détail et statistiques SSR | Comparer les totaux aux stages créés, affectés et terminés. |
+| Administrateur — gérer les étudiants, enseignants et entreprises | CRUD SSR et CSR | Créer, consulter, modifier et tester les suppressions autorisées ou refusées dans les deux interfaces. |
+| Administrateur — affecter un enseignant à un étudiant | Affectation SSR/CSR sur le stage de l'étudiant | Vérifier le nouvel encadrant et la perte d'accès de l'ancien dans les deux interfaces. |
+| Administrateur — consulter stages et statistiques | Listes, détails et statistiques SSR/CSR | Comparer les six compteurs aux stages créés, affectés et terminés. |
 | Enseignant — consulter les étudiants affectés et gérer les réunions | Liste et réunions en CSR | Vérifier le filtrage, puis créer, modifier et supprimer une réunion. |
 | Enseignant — ajouter observations et recommandations, valider les étapes | Suivi CSR | Produire les deux types de retour et valider chaque dernière version. |
 | Étudiant — consulter son stage et déclarer son avancement | Détail et étapes en CSR | Lire le stage, soumettre et réviser tout en conservant les versions. |
 | Étudiant — déposer des informations ou liens et consulter les observations | Livrables et retours en CSR | Déposer une description seule puis un lien seul et lire les retours. |
 
-Le partage administration SSR et suivi CSR est un choix d'équipe. Les deux approches réutilisent le même métier pour le détail, l'état et l'historique. Si le professeur demande un parcours supplémentaire dans les deux interfaces, ajouter seulement l'adaptation web correspondante.
+Le suivi enseignant et étudiant est en CSR ; l'administration est désormais disponible en SSR et CSR. Les deux approches réutilisent le même métier pour les référentiels, le détail, l'état, l'historique et les statistiques.
 
 La gestion des comptes et la création des stages rendent les parcours utilisables. Le PDF exige la validation des étapes. La clôture automatique répond à l'exemple de validation du stage dans les notes. La V1 exclut téléversement de fichiers, notifications, messagerie, gestion de soutenances, notation, comptes d'entreprise, microservices et client externe JWT.
 
@@ -78,7 +78,7 @@ La gestion des comptes et la création des stages rendent les parcours utilisabl
 | 4. Sécurité | Après autorisation séparée, Adam intègre session, identités et autorisations sur les services réels. | Authentification et contrôles d'accès testés. |
 | 5. Infrastructure et transfert | Adam vérifie MariaDB native, Docker, persistance après redémarrage du backend et procédure locale sans Docker. Guides Afra et Khaled. | Backend prêt pour les postes de l'équipe, données fictives et résultats documentés. |
 | 6. Couches web et intégration | Afra développe SSR et Khaled REST/CSR sur les services réels. Tests isolés possibles avec doubles de test. | Trois parcours intégrés avec les mêmes données. |
-| 7. Livraison | Recette, rapport et vidéo. Adam seul effectue Docker et les contrôles de déploiement. | Sources, rapport et vidéo prêts, persistance après redémarrage vérifiée. |
+| 7. Livraison | Audit de conformité, recette des deux interfaces, documentation, rapport et vidéo. Adam seul effectue Docker et les contrôles de déploiement. | Résultats actuels consignés, écarts bloquants résolus, contrat revu à trois, sources, rapport et vidéo prêts, persistance après redémarrage et recréation vérifiée. |
 
 Le dépôt GitHub `gestion-stages` est séparé des TP. Après validation et fusion du Jalon 5, Afra et Khaled partent du même commit de main pour `feature/ssr` et `feature/rest-csr`. Adam coordonne l'intégration et les PR. De petites branches par tâche sont possibles. Voir les [guides Afra](docs/guides/afra-ssr.md) et [Khaled](docs/guides/khaled-rest-csr.md).
 

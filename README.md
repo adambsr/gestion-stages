@@ -1,24 +1,23 @@
-# GestionStages — développement SSR et REST/CSR (Jalon 6)
+# GestionStages — livraison SSR et REST/CSR (Jalon 7)
 
 Mini-projet IIT du cours Architectures logicielles évoluées — Framework Spring.
-Les Jalons 0 à 5 sont terminés, vérifiés et intégrés à `main`. Le Jalon 6 est explicitement autorisé pour Afra Kout sur `feature/ssr` et Khaled Cherif sur `feature/rest-csr`.
+L'application Spring Boot sert l'administration Thymeleaf (SSR), l'administration et le suivi en HTML/JavaScript (CSR), une API REST et une base MariaDB commune. Adam coordonne l'intégration ; Afra a livré le SSR et Khaled le REST/CSR. Le [dossier de recette Jalon 7](docs/rapport/recette-jalon7.md) distingue les résultats vérifiés des contrôles restants.
 
-Le contrat V1 est approuvé. Adam a terminé le développement initial du backend : socle Maven, 11 entités, 11 repositories, 41 opérations métier, authentification Stateful, recette MariaDB native, Docker Compose et données de développement facultatives. Les vérifications du Jalon 5 ont validé 262 cas sur H2 et 260 sur MariaDB native, ainsi que la persistance après redémarrage des conteneurs. Adam reste responsable du backend, de l'intégration commune et du déploiement Docker.
+Le backend commun contient 41 opérations métier. L'administration SSR utilise une session et CSRF de formulaire ; le CSR utilise un JWT de 15 minutes en cookie `HttpOnly`, un CSRF distinct et une table de révocation. Les propositions JWT/parité ont été implémentées sur `feature/csr-admin-parity` ; leur validation formelle à trois reste nécessaire avant fusion.
 
-Afra et Khaled peuvent développer indépendamment leurs interfaces métier à partir du même commit de `main` validé, en utilisant les services réels de `StageMetierI` et, si nécessaire, le jeu de données facultatif `local,demo`. Le login, la navigation d'authentification et `GET /api/session` sont déjà disponibles.
+Entrées : `/login` pour l'administration SSR ; `/csr/connexion.html` pour l'administration, l'enseignant et l'étudiant CSR. Les deux interfaces utilisent `StageMetierI` et les mêmes données. Voir le [contrat de parité](docs/khaled/contrat-parite-ssr-csr.md) et le [guide d'installation](docs/guides/installation-locale.md).
 
-Sur la branche locale `feature/csr-admin-parity`, l’administration est accessible en Thymeleaf à `/login` et en HTML/CSS/JavaScript à `/csr/connexion.html`. Les deux interfaces utilisent le même métier. Le CSR comprend aussi le suivi enseignant et étudiant. Voir le [contrat de parité](docs/khaled/contrat-parite-ssr-csr.md) et le [guide d’installation](docs/guides/installation-locale.md) pour configurer la clé JWT.
-
-## Documentation de travail du Jalon 6
+## Documentation de la livraison
 
 Documents à lire avant de développer : les consignes du dépôt, le guide d'équipe, l'architecture, la sécurité commune, le contrat métier et le contrat de son interface. Les guides de prise en main détaillent les étapes de développement sur chaque branche.
 
 - [AGENTS.md](AGENTS.md) et [guide de répartition et de validation](Repartition_et_Contrat_SpringBoot.md).
-- [Architecture commune](docs/architecture.md) et [authentification Stateful](docs/security.md).
+- [Architecture commune](docs/architecture.md), [sécurité SSR/CSR](docs/security.md) et [UML](docs/uml/README.md).
 - [Installation MariaDB locale et données fictives](docs/guides/installation-locale.md), parcours commun sans Docker.
 - [Afra — développement SSR](docs/guides/afra-ssr.md) et [contrat SSR](docs/contrat-ssr.md), branche `feature/ssr`.
 - [Khaled — développement REST/CSR](docs/guides/khaled-rest-csr.md) et [contrat HTTP/CSR](docs/contrat-http.md), branche `feature/rest-csr`.
 - [Contrat métier commun](docs/contrat-metier.md).
+- [Recette et conformité](docs/rapport/recette-jalon7.md) ; [rapport S1 2026–2027](docs/rapport/rapport.md).
 
 ## Compiler et tester sans Docker
 
@@ -30,6 +29,7 @@ java -version
 .\mvnw.cmd clean compile
 .\mvnw.cmd test
 .\mvnw.cmd clean verify
+node --test src/test/js/csr-api.test.mjs
 ```
 
 Sous Linux ou macOS, utiliser `./mvnw`. Si le droit d'exécution manque dans une copie d'archive, utiliser `sh ./mvnw clean verify`.
@@ -42,19 +42,19 @@ Le dossier [docs/adam](docs/adam/) regroupe la documentation technique et les pr
 
 - Classe `GestionStagesApplication` et configuration commune avec `open-in-view=false`.
 - Interface `StageMetierI` avec ses 41 opérations, 20 records DTO, 5 enums et 4 exceptions métier.
-- Packages réservés aux couches suivantes avec documentation de package et dossiers de ressources conservés par `.gitkeep`.
+- Adaptateurs MVC et REST, DTO HTTP et pages pour les trois rôles.
 - Profil local MariaDB et configuration H2 réservée aux tests.
 - Test du contexte Spring et de la connexion H2, tests des contraintes, relations, requêtes, mapping et rollback.
 - Documentation du [modèle persistant](docs/adam/persistance.md) et des [résultats du Jalon 2](docs/adam/tests/persistance.md).
 - Service `StageMetierImpl`, identité stable `ComptePrincipal`/`ActeurCourant` et encodeur BCrypt ; [fonctionnement métier](docs/adam/metier.md) et [résultats du Jalon 3](docs/adam/tests/metier.md).
-- Authentification Stateful et interface minimale de connexion/session ; [fonctionnement et coordination Afra/Khaled](docs/security.md) et [résultats du Jalon 4](docs/adam/tests/security.md).
+- Authentification par session SSR et JWT CSR ; [fonctionnement](docs/security.md) et [résultats historiques du Jalon 4](docs/adam/tests/security.md).
 - [Déploiement Docker](docs/adam/deploiement.md) et [résultats d'intégration du Jalon 5](docs/adam/tests/integration.md).
 
 Voir aussi les [résultats et la provenance du socle](docs/adam/tests/socle.md).
 
 ## Lancement local
 
-Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER` et `DB_PASSWORD`. Suivre le [guide d'installation](docs/guides/installation-locale.md), puis lancer `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"`. Le profil facultatif `local,demo` initialise exclusivement la base dédiée `gestion_stages_demo` via les services métier, à partir de `DEMO_PASSWORD` fourni localement.
+Le profil `local` utilise `DB_HOST` (localhost par défaut), `DB_PORT` (3306), `DB_NAME` (gestion_stages), `DB_USER`, `DB_PASSWORD` et `GESTION_STAGES_CSR_CLE` (au moins 32 octets encodés en Base64). Suivre le [guide d'installation](docs/guides/installation-locale.md). Le mode HTTP de démonstration doit écouter uniquement sur `127.0.0.1` avec `--gestion-stages.csr.http-local=true`. Le profil facultatif `local,demo` initialise exclusivement `gestion_stages_demo` avec `DEMO_PASSWORD` fourni localement.
 
 H2 possède une portée Maven `test` et ne fait pas partie du JAR applicatif. Le profil `test` décrit ici est chargé pendant les tests. Le guide d’installation précise les paramètres de lancement HTTP réservés à la boucle locale.
 

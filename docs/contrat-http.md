@@ -12,7 +12,7 @@ Les exemples concernent le stage 12. Dans les tables, `B` remplace exactement `/
 
 ## Authentification, CSRF et administration
 
-Sur la branche locale `feature/csr-admin-parity`, le [contrat proposé](khaled/contrat-parite-ssr-csr.md) décrit les routes `/api/auth/csr/**` et `/api/admin/**`. Les pages statiques chargent le CSRF via `GET /api/auth/csr/csrf` et fournissent cet en-tête sur les mutations. `GET /api/session` reste un endpoint de compatibilité pour l’administrateur connecté en SSR.
+Le [contrat de parité en revue](khaled/contrat-parite-ssr-csr.md) décrit les routes `/api/admin/**`. `POST /api/auth/csr/login` reçoit l'e-mail et le mot de passe en JSON et renvoie le rôle avec un JWT de 15 minutes en cookie `HttpOnly`. `GET /api/auth/csr/csrf` fournit le nom d'en-tête et le jeton CSRF ; la connexion, la déconnexion et chaque écriture l'exigent. `POST /api/auth/csr/logout` révoque le JWT en base et efface les cookies CSR, sans invalider la session SSR. `GET /api/session` reste un endpoint de compatibilité pour l'administrateur connecté en SSR. L'API CSR ne crée ni ne charge de session HTTP.
 
 ## Routes et correspondances
 
@@ -47,7 +47,7 @@ Sur la branche locale `feature/csr-admin-parity`, le [contrat proposé](khaled/c
 | POST `T/avancements` | S* | `AvancementRequest` | `declarerAvancement` | 201 `DeclarationResponse` |
 | POST `T/validation` | E* | `ValidationRequest` | `validerEtape(stageId, etapeId, declarationId)` | 200 `EtapeResponse` |
 
-Les routes administratives restent en SSR. Le service exige `EN_COURS` pour toute mutation du suivi. Après validation, relire le stage, les étapes et l'historique pour afficher une éventuelle clôture.
+Les mêmes opérations administratives sont exposées en SSR et sous `/api/admin/**`. Le service exige `EN_COURS` pour toute mutation du suivi. Après validation, relire le stage, les étapes et l'historique pour afficher une éventuelle clôture.
 
 ## Corps JSON des requêtes
 
@@ -266,5 +266,5 @@ Adam gère l'entrée d'authentification et les refus de sécurité. Khaled assur
 
 - `/csr/enseignant.html` liste uniquement les étudiants des stages affectés. Afficher le détail, les réunions modifiables, les livrables, les déclarations et leurs versions, le formulaire d'observation et la validation de la version consultée.
 - `/csr/etudiant.html` affiche le stage courant et les anciens stages. Permettre les déclarations, révisions et dépôts autorisés. Afficher les étapes, les décisions, l'encadrant, les observations, recommandations, réunions et l'historique.
-- `api.js` centralise les appels d’authentification, CSRF, appels `fetch`, erreurs et traitement de 204. `commun.js` partage la navigation et le rendu commun. `enseignant.js` et `etudiant.js` pilotent les parcours. Afficher les données utilisateur avec `textContent`. Vérifier le protocole du lien avant de créer une ancre.
+- `api.js` centralise l'authentification, CSRF, les appels `fetch`, erreurs et traitement de 204. `commun.js` partage la navigation et le rendu commun. Les modules sous `js/suivi/` pilotent les parcours enseignant et étudiant ; `js/admin/` pilote l'administration CSR. Afficher les données utilisateur avec `textContent`. Vérifier le protocole du lien avant de créer une ancre.
 - Tester avec MockMvc et en navigateur les tableaux vides, champs et types, URI imbriquées, codes de succès et erreurs. Contrôler qu'un étudiant ne valide jamais, qu'un enseignant réaffecté perd son accès et que la validation de 71 après dépôt de 72 renvoie 409. Vérifier l'absence de données sensibles et le rafraîchissement du DOM sans rechargement intégral.

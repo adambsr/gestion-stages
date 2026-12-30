@@ -1,0 +1,39 @@
+sequenceDiagram
+    actor E as Étudiant
+    actor P as Enseignant
+    participant JS as CSR
+    participant S as Sécurité
+    participant API as REST
+    participant M as Métier
+    participant DB as MariaDB
+
+    E->>JS: Saisit l'avancement
+    JS->>S: POST avancements
+    S->>API: JWT et CSRF valides
+    API->>M: declarerAvancement(...)
+    M->>DB: Version et historique
+    M-->>API: DeclarationVue
+    API-->>JS: 201 JSON
+    JS-->>E: Affiche la version
+    P->>JS: Lit la dernière version
+    JS->>S: POST validation
+    S->>API: JWT et CSRF valides
+    API->>M: validerEtape(..., declarationId)
+    alt Version dépassée ou droit perdu
+        M-->>API: Conflit / refus
+        API-->>JS: 409 / 403 JSON
+        JS-->>P: Demande une relecture
+    else Version courante
+        M->>DB: Validation et historique
+        opt Troisième étape
+            M->>DB: Clôture le stage
+        end
+        M-->>API: EtapeVue
+        API-->>JS: 200 JSON
+        JS->>S: GET stage et historique
+        S->>API: Lecture autorisée
+        API->>M: consulterStage(...)
+        M-->>API: État actualisé
+        API-->>JS: 200 JSON
+        JS-->>P: Actualise le DOM
+    end

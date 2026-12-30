@@ -1,6 +1,6 @@
 # Proposition de contrat — Parité de l’administration SSR et CSR
 
-Statut : proposé. Afra Kout, Ahmed Adam Boussarsar et Khaled Cherif doivent valider la même révision avant l’implémentation des nouvelles routes et de la bascule d’authentification.
+Statut : implémenté sur `feature/csr-admin-parity`, en attente de revue formelle de la même révision par Afra Kout, Ahmed Adam Boussarsar et Khaled Cherif avant fusion. Cette mention ne vaut pas accord des trois membres.
 
 ## Périmètre
 
