@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion — GestionStages</title>
+    <link rel="stylesheet" href="../commun/css/public.css">
+    <script type="module" src="js/auth/connexion.js"></script>
+</head>
+<body>
+<aside class="presentation">
+    <strong>GestionStages</strong>
+    <p>Gestion des stages et du suivi des étudiants, en trois étapes validées par l'encadrant.</p>
+    <ol class="parcours">
+        <li>Analyse et cadrage</li>
+        <li>Réalisation</li>
+        <li>Finalisation et rapport</li>
+    </ol>
+</aside>
+<main>
+    <h1>Connexion</h1>
+    <p id="erreur" role="alert" hidden></p>
+    <form id="connexion" method="post">
+        <p><label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="username" maxlength="150" required></p>
+        <p><label for="password">Mot de passe</label>
+            <input id="password" name="motDePasse" type="password" autocomplete="current-password" required></p>
+        <button type="submit" disabled>Se connecter</button>
+    </form>
+    <noscript>Activez JavaScript pour accéder à l’interface CSR.</noscript>
+</main>
+</body>
+</html>

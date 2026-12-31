@@ -1,3 +1,5 @@
+name: gestion-stages-split
+
 services:
   db:
     image: mariadb:10.11
@@ -7,23 +9,27 @@ services:
       MARIADB_USER: ${DB_USER:?DB_USER obligatoire}
       MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD obligatoire}
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?MARIADB_ROOT_PASSWORD obligatoire}
-    volumes:
-      - mariadb_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 60s
+    volumes:
+      - ssr_data:/var/lib/mysql
+    networks: [data]
 
-  app:
-    build: .
+  backend:
+    build:
+      context: ./GestionStages-Backend
+      dockerfile: Dockerfile
     depends_on:
       db:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
       SERVER_ADDRESS: "0.0.0.0"
+      DB_HOST: db
       DB_NAME: ${DB_NAME:-gestion_stages}
       DB_USER: ${DB_USER:?DB_USER obligatoire}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD obligatoire}
@@ -31,8 +37,39 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       GESTION_STAGES_CSR_CLE: ${GESTION_STAGES_CSR_CLE:?GESTION_STAGES_CSR_CLE obligatoire}
       GESTION_STAGES_CSR_HTTP_LOCAL: "true"
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080;
+          printf 'GET /login HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3;
+          read -r -t 4 status <&3;
+          [[ "$$status" == 'HTTP/1.1 200 '* ]]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"
+      - "127.0.0.1:${SSR_PORT:-8080}:8080"
+    networks: [csr, data]
+
+  csr-frontend:
+    build:
+      context: ./GestionStages-CSR-Frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CSR_PORT:-8081}:80"
+    networks: [csr]
+
+networks:
+  csr:
+  data:
 
 volumes:
-  mariadb_data:
+  # Réutilise le volume initialisé par l'ancien service ssr-db.
+  ssr_data:
